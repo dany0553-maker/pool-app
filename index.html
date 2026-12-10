@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>יומן בריכות</title>
+<meta name="claude:search" content="אפליקציית טלפון לניהול תחזוקת בריכות שחייה פרטיות: מסך היום עם מסלול לקוחות לפי יום קבוע והודעות וואטסאפ כניסה ויציאה, טופס טיפול שבועי עם בדיקת כלור, PH, מלח, טמפרטורה וציאנורית שמציג את הבדיקה הקודמת, חומרים לאיזון ואספקה עם כפתורי פלוס ומינוס, היסטוריית טיפולים לכל לקוח ורשימת גבייה עם מחירון. עיצוב כחול-טורקיז בעברית, מימין לשמאל.">
+<meta name="theme-color" content="#0a4a6e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="בריכות">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: מעשי ושקט, כלי עבודה לטכנאי בשטח
+   IDEA: כרטיס שירות של טכנאי בריכות — מסלול היום, בדיקה, מה הוסף, מה לגבות
+   PICTURE: האפליקציה עצמה; פס עליון כחול עמוק עם קו מים
+   COLOUR+TYPE: כחול עמוק, טורקיז מים, כתום-אלמוג לפעולה; Rubik
+   LAYOUT: עמודה אחת, ניווט תחתון, כפתורים גדולים לאגודל */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071b26);--ink:light-dark(#0c2a3a,#e4f2f6);--mut:light-dark(#557080,#8fb0bf);--card:light-dark(#eef7f9,#0d2836);--line:light-dark(#d3e6ec,#1c3c4c);--deep:#0a4a6e;--aqua:light-dark(#0f9fb6,#3cc9dc);--act:#f2643f;--warn:light-dark(#b54708,#ffb26b);--wa:light-dark(#128c4a,#3ddc84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}
+h2{font-size:26px;line-height:1.15;margin:8px 0 4px}h3{font-size:18px;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff;padding:18px max(5vw,16px) 26px;position:relative}
+header .in{max-width:720px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:24px;font-weight:700}header p{margin:0;opacity:.75;font-size:14px}
+header svg.w{position:absolute;inset:auto 0 -1px 0;width:100%;height:14px}
+.gear{background:none;border:0;color:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.gear:focus-visible{outline:2px solid #fff}
+</style>
+<header><div class="in"><div><h1>יומן בריכות</h1><p>מסלול · טיפולים · גבייה</p></div>
+<button class="gear" id="gear" aria-label="הגדרות, מחירון וגיבוי"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1z"/></svg></button></div>
+<svg class="w" viewBox="0 0 400 14" preserveAspectRatio="none"><path d="M0 8 Q25 0 50 8 T100 8 T150 8 T200 8 T250 8 T300 8 T350 8 T400 8 V14 H0Z" fill="var(--bg)"/></svg></header>
+
+<style>
+main{max-width:720px;margin:auto;padding:8px max(4vw,14px) 24px}
+.row{display:flex;gap:8px;margin:10px 0}.row input{flex:1}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--aqua);box-shadow:0 0 0 3px color-mix(in srgb,var(--aqua) 25%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);text-decoration:none;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.btn.pri{background:var(--act);border-color:var(--act);color:#fff}.btn.big{width:100%;min-height:54px;font-size:18px;margin:12px 0}
+.btn.wa{color:var(--wa);border-color:color-mix(in srgb,var(--wa) 45%,transparent)}.btn.wa.pri{background:var(--wa);border-color:var(--wa);color:#fff}
+:root[data-theme=dark] .btn.wa.pri{color:#04210f}
+.btn.del{color:#c0392b;border-color:color-mix(in srgb,#c0392b 40%,transparent);width:100%;margin-top:8px}
+.btn:focus-visible,.back:focus-visible,.lnk:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px;font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+.card[data-a]{cursor:pointer}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ago,.sub{color:var(--mut);font-size:14px}.sub b{color:var(--ink);font-weight:500}.card .sub{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--bg);border-radius:8px;padding:2px 8px;font-size:14px;white-space:nowrap}.chip b{color:var(--aqua);font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.iss{color:var(--warn);font-size:14px;margin-top:6px}
+.tag{font-size:12px;background:var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.note{background:color-mix(in srgb,var(--aqua) 12%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.warn{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px}
+.empty{color:var(--mut);text-align:center;padding:30px 0}
+.back{background:none;border:0;color:var(--aqua);padding:8px 0;min-height:44px;cursor:pointer;font-weight:500}
+.hero{border-bottom:1px solid var(--line);padding-bottom:12px}.hero p{margin:0;color:var(--mut)}
+dl.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:14px 0}dl.info dt{color:var(--mut)}dl.info dd{margin:0;white-space:pre-line}
+.h{margin:22px 0 4px;font-size:16px;color:var(--mut);font-weight:500}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.li h3{font-size:17px}.li .chev{color:var(--mut);font-size:20px}
+</style>
+<style>
+#login{max-width:420px;margin:auto;padding:24px max(5vw,16px)}
+#login .form label{color:var(--mut)}#lerr{min-height:1.5em;font-size:14px}
+</style>
+<section id="login" hidden><h2>כניסה ליומן</h2><p class="sub">רק חשבונות שהוגדרו מראש יכולים להיכנס.</p>
+<form id="lf" class="form"><label>אימייל<input type="email" id="le" autocomplete="username" required dir="ltr"></label>
+<label>סיסמה<input type="password" id="lp" autocomplete="current-password" required dir="ltr"></label>
+<button class="btn pri big" id="lbtn">כניסה</button><p id="lerr" class="miss" role="alert"></p>
+<button type="button" class="lnk" id="lforgot">שכחתי סיסמה</button></form></section>
+<main id="app"></main>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(0,1.9fr);gap:6px;margin:12px 0}
+.dc{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.dc.td{border-color:var(--aqua)}.dc.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--deep);color:#fff;font-size:14px;margin-inline-end:8px;vertical-align:2px}
+.mv{display:flex;gap:4px}.mv button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px}.mv button:disabled{opacity:.3}
+.stt{font-size:14px;margin-top:6px;font-weight:500}.stt.s0{color:var(--mut)}.stt.s1,.stt.s2{color:var(--act)}.stt.s3{color:var(--wa)}
+.dc.wk{font-size:15px}
+.rt.done{background:color-mix(in srgb,var(--wa) 16%,var(--bg));border:1.5px solid color-mix(in srgb,var(--wa) 50%,transparent)}
+.num.ok{background:var(--wa)}.tag.ok{background:var(--wa);color:#fff;font-size:13px;padding:3px 8px}:root[data-theme=dark] .tag.ok{color:#04210f}
+.wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}
+.ws{border-radius:14px;padding:10px;text-align:center;font-size:14px;background:var(--card)}.ws b{display:block;font-size:28px;line-height:1.1}
+.ws.done b{color:var(--wa)}.ws.wait b{color:var(--mut)}.ws.miss b{color:#d63b2f}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px;background:var(--mut)}
+.wl.done .dot{background:var(--wa)}.wl.miss .dot{background:#d63b2f}.wl.miss .sub{color:#d63b2f}
+.form label{display:block;margin:10px 0;font-size:14px;color:var(--mut)}.form label>input,.form label>select,.form label>textarea{margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+fieldset{border:0;border-top:1.5px solid var(--line);margin:18px 0 0;padding:10px 0 0}legend{font-weight:700;font-size:17px;padding-left:8px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 8px}
+.prev{background:var(--card);border-radius:14px;padding:12px;margin:10px 0;border-inline-start:4px solid var(--aqua)}
+.vc{display:grid;grid-template-columns:7.5em auto minmax(0,1fr);gap:8px;align-items:center;margin:8px 0}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg label{margin:0!important}.seg input{position:absolute;opacity:0;width:1px;min-height:0}
+.seg span{display:block;padding:10px 12px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.seg input:checked+span{background:var(--aqua);color:#fff}.seg label:last-child input:checked+span{background:var(--warn)}
+.seg input:focus-visible+span{outline:3px solid var(--aqua)}
+.rd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ri{margin:0!important}.ri>span{color:var(--ink);font-weight:500}.ri small{font-weight:400;color:var(--mut)}
+.live{position:sticky;top:0;z-index:2;background:var(--bg);margin:12px 0 8px;padding:8px 0;border-bottom:1.5px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.live .chip{background:var(--card)}
+.bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bc{background:var(--card);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.bc>span{font-weight:500;font-size:15px}.bc small{color:var(--mut);font-weight:400}
+.bc .stp{justify-content:space-between}.bc .stp button{background:var(--bg)}
+.pv{display:block;margin-top:3px;font-size:13px;color:var(--aqua)!important}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.st small{color:var(--mut)}
+.stp{display:flex;align-items:center;gap:4px;flex:none}.stp button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:22px;cursor:pointer}
+.stp output{width:2.4em;text-align:center;font-weight:700;font-size:18px}.stp output.on{color:var(--act)}
+details{margin-top:6px}summary{cursor:pointer;padding:10px 0;color:var(--aqua);font-weight:500}
+ul.tot{list-style:none;padding:0;margin:8px 0 0}ul.tot li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+ul.tot li span:last-child{white-space:nowrap;text-align:left}ul.tot li.grp{border:0;color:var(--mut);font-size:13px;padding-top:10px}ul.tot li.sum{font-weight:700;border:0;font-size:17px}
+.miss{color:var(--warn)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:4px 0}.pr input{text-align:left}
+@media(max-width:420px){.vc{grid-template-columns:minmax(0,1fr) auto}.vc>input{grid-column:1/-1}}
+</style>
+
+<style>
+nav{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:180px;background:none;border:0;padding:10px 2px 12px;min-height:60px;color:var(--mut);font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button.on{color:var(--deep);font-weight:700}:root[data-theme=dark] nav button.on{color:var(--aqua)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav button.on{color:var(--aqua)}}
+nav svg{width:24px;height:24px}
+#toast{position:fixed;bottom:84px;left:50%;transform:translate(-50%,20px);background:var(--deep);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav>
+<button data-go="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>היום</button>
+<button data-go="treat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>טיפולים</button>
+<button data-go="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-2.6-1.4-4.6-3.6-5.5"/></svg>לקוחות</button>
+<button data-go="billing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>גבייה</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== פרטי Firebase: להדביק כאן את firebaseConfig מהקונסול ===== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyAkN9GFWrKbnjLp0xTDQFiR8MLQE-uypTE",
+  authDomain:"pool-app-d2f7c.firebaseapp.com",
+  projectId:"pool-app-d2f7c",
+  storageBucket:"pool-app-d2f7c.firebasestorage.app",
+  messagingSenderId:"81417587879",
+  appId:"1:81417587879:web:521ebd6e1745c3520cdf82"
+};
+</script>
+<script>
+{
+const K='pools.v1';
+const SUP=[['tab3','טבליות כלור','3 ק״ג',1],['tab15','טבליות כלור','15 ק״ג',1],['salt','שק מלח','',1],['lc10','כלור נוזלי','10 ליטר',1],['lc25','כלור נוזלי','25 ליטר',1],['ac10','חומצת מלח','10 ליטר',1],['ac25','חומצת מלח','25 ליטר',1],['brom','טבליות ברום','',0],['anti','אנטי כלור','',0],['php','PH+','',0]];
+const BAL=[['lc','כלור נוזלי','ליטר','ליטר'],['ac','חומצת מלח','ליטר','ליטר'],['salt','שק מלח','שקים','שק'],['tab','טבליות כלור','יחידות','יחידה'],['php','PH+','ק״ג','ק״ג'],['anti','אנטי כלור','מאות גרם','100 גרם'],['brom','טבליות ברום','יחידות','יחידה']];
+const RD=[['cl','כלור','ppm'],['ph','PH',''],['salt','מלח','ppm'],['temp','טמפ׳','°C'],['cya','ציאנורית','ppm']];
+const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],WL=['א','ב','ג','ד','ה','ו','ש'];
+const MSG={in:'נכנס 🙏',out:'יצאתי, תודה 🙏{אספקה}'};const OLD_IN='שלום {שם}, הגעתי לטיפול בבריכה.';
+const CONF=['cancel','delc','delv','billed','imp'];
+const $=s=>document.querySelector(s);const app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fd=s=>{if(!s)return'';const[a,b,c]=s.split('-');return (+c)+'.'+(+b)+'.'+a.slice(2)};
+const days=s=>Math.round((pd(today())-pd(s))/864e5);
+const ago=s=>{const n=days(s);return n<0?'בעוד '+(-n)+' ימים':n==0?'היום':n==1?'אתמול':'לפני '+n+' ימים'};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const has=x=>x!==''&&x!=null;
+const fn=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+const money=n=>n.toLocaleString('he-IL',{maximumFractionDigits:2})+' ₪';
+const byName=(a,b)=>a.name.localeCompare(b.name,'he');
+const cl=id=>D.clients.find(c=>c.id==id);
+const visitsOf=cid=>D.visits.filter(v=>v.cid==cid).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+const visitOn=(cid,date)=>D.visits.find(v=>v.cid==cid&&v.date==date);
+const waze=a=>'https://waze.com/ul?q='+encodeURIComponent(a)+'&navigate=yes';
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d[0]=='0')d='972'+d.slice(1);return d};
+const supName=k=>{const s=SUP.find(x=>x[0]==k);return s?s[1]+(s[2]?' '+s[2]:''):k};
+const balName=k=>(BAL.find(x=>x[0]==k)||[,k])[1];
+const balQty=(k,n)=>k=='anti'?fn(n*100)+' גרם':k=='salt'?'×'+fn(n):k=='tab'||k=='brom'?fn(n)+' יח׳':k=='php'?fn(n)+' ק״ג':fn(n)+' ליטר';
+const chips=r=>RD.filter(x=>r&&has(r[x[0]])).map(x=>`<span class="chip"><b>${x[1]}</b> ${esc(r[x[0]])}${x[0]=='temp'?'°':''}</span>`).join('');
+const supList=sup=>Object.entries(sup||{}).filter(e=>e[1]>0).map(([k,n])=>supName(k)+' ×'+n).join(', ');
+const balList=bal=>Object.entries(bal||{}).filter(e=>e[1]>0).map(([k,n])=>balName(k)+' '+balQty(k,n)).join(', ');
+const tot=(vs,f)=>{const t={};vs.forEach(v=>Object.entries(v[f]||{}).forEach(([k,n])=>{if(n>0)t[k]=(t[k]||0)+n}));return t};
+const billable=v=>!v.billed&&!!supList(v.sup);
+const price=(f,k)=>{const p=D.prices[f][k];return has(p)&&!isNaN(+p)?+p:null};
+
+function seed(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return ds(x)};const ok={ok:true,note:''};const wd=new Date().getDay();
+return{ver:2,sample:true,days:{},prices:{sup:{},bal:{}},msg:{...MSG},clients:[
+{id:'a',name:'משפחת לוי',phone:'050-1234567',c2name:'רונית',c2phone:'052-7654321',addr:'הרימון 12, כפר יונה',code:'1948#',size:'45 קוב',sys:'מלח',pump:'',filter:'',sani:'',heat:'',day:String(wd),ord:0,notes:'כלב בחצר, לסגור שער'},
+{id:'b',name:'יוסי כהן',phone:'054-1112233',c2name:'',c2phone:'',addr:'הדקל 4, תל מונד',code:'',size:'30 קוב',sys:'כלור',pump:'',filter:'',sani:'',heat:'',day:String(wd),ord:1,notes:''}],
+visits:[
+{id:'v1',cid:'a',date:d(14),pool:ok,room:ok,r:{cl:'1.2',ph:'7.8',salt:'3400',temp:'27',cya:'40'},bal:{ac:1},sup:{ac10:1},notes:'',billed:false},
+{id:'v2',cid:'a',date:d(7),pool:ok,room:{ok:false,note:'טפטוף קטן במסנן'},r:{cl:'1.8',ph:'7.5',salt:'3300',temp:'26',cya:''},bal:{salt:1},sup:{salt:2},notes:'',billed:false},
+{id:'v3',cid:'b',date:d(7),pool:{ok:false,note:'אצות בפינה'},room:ok,r:{cl:'0.5',ph:'7.6',salt:'',temp:'25',cya:''},bal:{lc:2.5},sup:{lc25:1,tab15:1},notes:'לבדוק שוב את הפינה',billed:false}]}}
+
+let D;const fresh=()=>({ver:2,clients:[],visits:[],days:{},prices:{sup:{},bal:{}},msg:{...MSG}});D=fresh();
+let db=null,auth=null,last={},unsub=[],pend=false;
+const sj=o=>Array.isArray(o)?'['+o.map(sj).join(',')+']':o&&typeof o=='object'?'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+sj(o[k])).join(',')+'}':JSON.stringify(o??null);
+function docsOf(){const m={};D.clients.forEach(c=>m['clients/'+c.id]=c);D.visits.forEach(v=>m['visits/'+v.id]=v);Object.entries(D.days).forEach(([k,v])=>m['days/'+k]=v);m['meta/settings']={prices:D.prices,msg:D.msg};return m}
+function save(){if(!db||!auth.currentUser)return;const cur=docsOf(),ops=[];
+ for(const p in cur){const j=sj(cur[p]);if(j!==last[p]){ops.push(['set',p,JSON.parse(j)]);last[p]=j}}
+ for(const p in last)if(!(p in cur)){ops.push(['del',p]);delete last[p]}
+ for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([t,p,d])=>{const r=db.doc('pool/data/'+p);t=='set'?b.set(r,d):b.delete(r)});b.commit().catch(e=>{console.error(e);toast(e.code=='permission-denied'?'אין הרשאה לשמור':'שגיאה בשמירה לענן')})}}
+function soon(){if(['visit','cform','settings'].includes(S.v))pend=true;else render()}
+function listen(){let first=0;const done=()=>{if(++first==4)render()};
+ const col=(name,apply)=>{let init=true;unsub.push(db.collection('pool/data/'+name).onSnapshot(snap=>{
+  snap.docChanges().forEach(ch=>{const p=name+'/'+ch.doc.id;if(ch.type=='removed'){apply(ch.doc.id,null);delete last[p]}else{const d=ch.doc.data();apply(ch.doc.id,d);last[p]=sj(name=='meta'?{prices:D.prices,msg:D.msg}:d)}});
+  if(init){init=false;done()}else if(!snap.metadata.hasPendingWrites)soon()},err=>{console.error(err);if(err.code=='permission-denied'){auth.signOut();lerr('לחשבון הזה אין הרשאה ליומן.')}else toast('בעיה בחיבור לענן')}))};
+ const upsert=arr=>(id,d)=>{const i=D[arr].findIndex(x=>x.id==id);if(!d){if(i>-1)D[arr].splice(i,1);return}d.id=id;if(i>-1)D[arr][i]=d;else D[arr].push(d)};
+ col('clients',upsert('clients'));col('visits',upsert('visits'));
+ col('days',(id,d)=>{if(d)D.days[id]=d;else delete D.days[id]});
+ col('meta',(id,d)=>{if(id=='settings'&&d){D.prices={sup:{},bal:{},...(d.prices||{})};D.msg={...MSG,...(d.msg||{})}}})}
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
+
+let S={v:'today',day:new Date().getDay()==6?'w':new Date().getDay(),q:'',tq:'',cid:null,vid:null,vdate:null,back:'treat'};
+function go(v,p={}){S={...S,v,...p};pend=false;render();scrollTo(0,0)}
+const V={};
+const sampleNote=()=>'';
+
+/* ---------- היום ---------- */
+function dateOf(i){const d=new Date();d.setDate(d.getDate()-d.getDay()+i);return ds(d)}
+function route(i){const date=dateOf(i),dy=D.days[date]||{};
+ const base=D.clients.filter(c=>has(c.day)&&+c.day==i&&!(dy.skip||[]).includes(c.id)).sort((a,b)=>(a.ord??999)-(b.ord??999)||byName(a,b));
+ const add=(dy.add||[]).map(cl).filter(c=>c&&!base.includes(c));return{date,base,add}}
+function msgText(k,c,v){const res=v&&v.r?RD.filter(x=>has(v.r[x[0]])).map(x=>x[1]+' '+v.r[x[0]]).join(', '):'';const sp=v?supList(v.sup):'';
+ return (D.msg[k]||'').replaceAll('{שם}',c.name).replaceAll('{תוצאות}',res?'\nתוצאות הבדיקה: '+res:'').replaceAll('{אספקה}',sp?'\nסופקו: '+sp:'')}
+function rcard(c,n,date,perm,first,last){const st=((D.days[date]||{}).st||{})[c.id]||{};const v=visitOn(c.id,date);
+ const stage=st.out?3:v?2:st.in?1:0,at=`data-id="${esc(c.id)}" data-d="${date}"`;
+ if(stage==3)return `<article class="card rt done"><div class="ch"><h3><span class="num ok">✓</span>${esc(c.name)}</h3><span class="tag ok">סיימנו להיום</span></div>
+ <div class="sub">${st.in?'נכנס '+st.in+' · ':''}יצא ${st.out}${v&&supList(v.sup)?' · סופק: '+esc(supList(v.sup)):''}</div>
+ <div class="acts"><button class="btn" data-a="tvisit" ${at}>${v?'צפייה בטיפול':'הוספת טיפול'}</button></div></article>`;
+ const stat=v?'הטיפול נשמר'+(st.in?' · נכנס '+st.in:''):st.in?'בטיפול · נכנס '+st.in:'עוד לא התחיל';
+ const ph=waNum(c.phone);
+ const wa=(k,l,pri)=>ph?`<a class="btn wa ${pri?'pri':''}" href="${esc('https://wa.me/'+ph+'?text='+encodeURIComponent(msgText(k,c,v)))}" target="_blank" rel="noopener" data-a="${k}" ${at}>${l}</a>`:`<button class="btn wa ${pri?'pri':''}" data-a="${k}" ${at}>${l}</button>`;
+ return `<article class="card rt"><div class="ch"><h3><span class="num">${n+1}</span>${esc(c.name)}</h3>${perm?`<span class="mv"><button data-a="up" ${at} ${first?'disabled':''} aria-label="להקדים">↑</button><button data-a="down" ${at} ${last?'disabled':''} aria-label="לאחר">↓</button></span>`:'<span class="tag">נוסף ליום הזה</span>'}</div>
+ <div class="sub">${esc(c.addr)}${c.code?' · קוד '+esc(c.code):''}</div><div class="stt s${stage}">${stat}</div>
+ <div class="acts">${c.addr?`<a class="btn" href="${esc(waze(c.addr))}" target="_blank" rel="noopener">וייז</a>`:''}${wa('in','הודעת כניסה',stage==0)}<button class="btn ${stage==1?'pri':''}" data-a="tvisit" ${at}>${v?'עריכת טיפול':'טיפול'}</button>${wa('out','הודעת יציאה',stage==2)}</div>
+ ${stage==0?`<div style="margin-top:6px"><button class="lnk" data-a="cancel" ${at} data-p="${perm?1:0}">הטיפול לא מתבצע היום</button></div>`:''}</article>`}
+const dayBar=()=>`<div class="days">${WL.slice(0,6).map((w,j)=>`<button class="dc ${S.day===j?'on':''} ${dateOf(j)==today()?'td':''}" data-a="day" data-id="${j}" aria-label="יום ${WD[j]}">${w}׳</button>`).join('')}<button class="dc wk ${S.day==='w'?'on':''}" data-a="day" data-id="w">שבועי</button></div>`;
+function wstat(c){const w0=dateOf(0),w6=dateOf(6);const v=D.visits.filter(x=>x.cid==c.id&&x.date>=w0&&x.date<=w6).sort((a,b)=>b.date.localeCompare(a.date))[0];
+ if(v)return{s:'done',t:'טופל ביום '+WD[pd(v.date).getDay()]+' · '+fd(v.date)};
+ if(!has(c.day))return{s:'none',t:'אין יום קבוע'};
+ const d=dateOf(+c.day),skip=((D.days[d]||{}).skip||[]).includes(c.id);
+ if(skip||d<today())return{s:'miss',t:'יום '+WD[c.day]+(skip?' · בוטל':'')};
+ return{s:'wait',t:'יום '+WD[c.day]+(d==today()?' · היום':'')}}
+function weekView(){const L=D.clients.map(c=>({c,...wstat(c)}));const G=[['miss','טיפול לא בוצע'],['wait','עוד לא הגיע היום שלו'],['done','עבר טיפול'],['none','ללא יום קבוע, לא טופל השבוע']];
+ const n=k=>L.filter(x=>x.s==k).length;
+ return `${sampleNote()}<h2>סטטוס שבועי</h2><p class="sub">${fd(dateOf(0))} – ${fd(dateOf(5))} · ${D.clients.length} בריכות</p>${dayBar()}
+ <div class="wsum"><div class="ws done"><b>${n('done')}</b>עבר טיפול</div><div class="ws wait"><b>${n('wait')}</b>עוד לא</div><div class="ws miss"><b>${n('miss')}</b>לא בוצע</div></div>
+ ${G.filter(([k])=>n(k)).map(([k,t])=>`<h3 class="h">${t} (${n(k)})</h3>${L.filter(x=>x.s==k).sort((a,b)=>(+a.c.day||0)-(+b.c.day||0)||byName(a.c,b.c)).map(x=>`<div class="li wl ${k}" data-a="tcl" data-id="${esc(x.c.id)}" role="button" tabindex="0"><div><h3><i class="dot"></i>${esc(x.c.name)}</h3><div class="sub">${esc(x.t)}</div></div><span class="chev">‹</span></div>`).join('')}`).join('')||'<p class="empty">עוד אין לקוחות.</p>'}`}
+V.today=()=>{if(S.day==='w')return weekView();const i=S.day,{date,base,add}=route(i),all=[...base,...add],isT=date==today();
+ const done=all.filter(c=>((D.days[date]||{}).st||{})[c.id]?.out).length;
+ const sk=((D.days[date]||{}).skip||[]).map(cl).filter(c=>c&&!all.includes(c));
+ const others=D.clients.filter(c=>!all.includes(c)&&!sk.includes(c)).sort(byName);
+ return `${sampleNote()}<h2>${isT?'היום, יום '+WD[i]:'יום '+WD[i]} · ${fd(date)}</h2><p class="sub">${all.length?all.length+' לקוחות במסלול · '+done+' סיימנו':'אין לקוחות ביום הזה'}</p>
+ ${dayBar()}
+ ${all.map((c,n)=>rcard(c,n,date,n<base.length,n==0,n==base.length-1)).join('')}
+ ${sk.length?`<h3 class="h">לא מתבצע ביום הזה</h3>${sk.map(c=>`<div class="li"><div><h3>${esc(c.name)}</h3><div class="sub">יופיע כ"לא בוצע" בסטטוס השבועי</div></div><button class="lnk" data-a="restore" data-id="${esc(c.id)}" data-d="${date}">החזרה למסלול</button></div>`).join('')}`:''}
+ ${others.length?`<select id="addc" aria-label="הוספת לקוח ליום הזה" style="margin-top:12px"><option value="">+ הוספת לקוח ליום הזה</option>${others.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select>`:''}
+ ${!D.clients.some(c=>has(c.day))&&D.clients.length?'<p class="note">כדי שהמסלול יתמלא לבד, קבע לכל לקוח "יום קבוע" בכרטיס הלקוח.</p>':''}`};
+
+/* ---------- טיפולים ---------- */
+const vcard=(v,click)=>{const p=v.pool||{ok:true},m=v.room||{ok:true},st=((D.days[v.date]||{}).st||{})[v.cid]||{};
+ return `<article class="card" ${click?`data-a="editv" data-id="${esc(v.id)}"`:''}>
+<div class="ch"><h3>${fd(v.date)}${st.in||st.out?` <small class="ago">${st.in||''}${st.out?'–'+st.out:''}</small>`:''}</h3>${v.billed?'<span class="tag">נגבה</span>':''}</div>
+<div class="chips">${chips(v.r)}</div>
+${!p.ok||!m.ok?`<div class="iss">${!p.ok?'בריכה: '+esc(p.note||'יש בעיה')+' ':''}${!m.ok?'חדר מכונות: '+esc(m.note||'יש בעיה'):''}</div>`:''}
+${balList(v.bal)?`<div class="sub"><b>לאיזון:</b> ${esc(balList(v.bal))}</div>`:''}
+${supList(v.sup)?`<div class="sub"><b>סופק:</b> ${esc(supList(v.sup))}</div>`:''}
+${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</article>`};
+V.treat=()=>`<h2>טיפולים</h2><div class="row"><input id="tq" type="search" placeholder="חיפוש לקוח" value="${esc(S.tq)}"></div><div id="list"></div>`;
+function tlist(){const q=S.tq.trim();const cs=D.clients.filter(c=>!q||(c.name+' '+(c.addr||'')).includes(q)).sort(byName);
+ $('#list').innerHTML=cs.length?cs.map(c=>{const l=visitsOf(c.id)[0];return `<div class="li" data-a="tcl" data-id="${esc(c.id)}" role="button" tabindex="0"><div><h3>${esc(c.name)}</h3><div class="sub">${l?'טיפול אחרון '+fd(l.date)+' · '+ago(l.date):'אין טיפולים עדיין'}</div></div><span class="chev">‹</span></div>`}).join(''):`<p class="empty">${q?'לא נמצא לקוח':'עוד אין לקוחות. מוסיפים בלשונית לקוחות.'}</p>`}
+V.tclient=()=>{const c=cl(S.cid);if(!c)return '';const vs=visitsOf(c.id);const lc=vs.find(v=>v.r&&has(v.r.cya));
+ return `<button class="back" data-a="go" data-v="treat">→ כל הטיפולים</button><h2>${esc(c.name)}</h2><p class="sub">${esc(c.addr)}</p>
+ <button class="btn pri big" data-a="visit" data-id="${esc(c.id)}">טיפול חדש</button>
+ ${!lc||days(lc.date)>90?`<p class="warn">כדאי לעשות בדיקת ציאנורית${lc?' — האחרונה ב־'+fd(lc.date)+' ('+esc(lc.r.cya)+')':' — עוד לא נבדקה'}</p>`:''}
+ <h3 class="h">היסטוריית טיפולים (${vs.length})</h3>${vs.map(v=>vcard(v,1)).join('')||'<p class="empty">עוד אין טיפולים</p>'}`};
+
+/* ---------- טופס טיפול ---------- */
+const chk=(k,l,o)=>{const ok=!o||o.ok;return `<div class="vc"><span>${l}</span><div class="seg"><label><input type="radio" name="${k}" value="1" ${ok?'checked':''}><span>תקין</span></label><label><input type="radio" name="${k}" value="0" ${ok?'':'checked'}><span>יש בעיה</span></label></div><input name="${k}_n" placeholder="הערה" value="${esc(o?.note||'')}"></div>`};
+const step=(id,l,sm,val,s)=>`<div class="st"><span>${l} <small>${sm}</small></span><div class="stp"><button type="button" data-a="dec" data-o="${id}" data-s="${s}" aria-label="פחות">−</button><output id="${id}" class="${val?'on':''}">${fn(val||0)}</output><button type="button" data-a="inc" data-o="${id}" data-s="${s}" aria-label="עוד">+</button></div></div>`;
+V.visit=()=>{const c=cl(S.cid);if(!c)return '';const v=S.vid?D.visits.find(x=>x.id==S.vid):null;const date=v?.date||S.vdate||today();
+ const all=visitsOf(c.id).filter(x=>x.id!=S.vid);const p=all.find(x=>x.date<=date);const lc=all.find(x=>x.r&&has(x.r.cya)&&x.date<=date);
+ const r=v?.r||{},sup=v?.sup||{},bal=v?.bal||{};const rare=SUP.filter(s=>!s[3]);
+ const pv=k=>{if(k=='cya')return lc?'אחרונה: '+esc(lc.r.cya)+' ('+fd(lc.date)+')':'עוד לא נבדקה';return p&&p.r&&has(p.r[k])?'קודם: '+esc(p.r[k]):'&nbsp;'};
+ return `<button class="back" data-a="vback">→ ${S.back=='today'?'מסלול היום':esc(c.name)}</button>
+<h2>${v?'עריכת טיפול':'טיפול שבועי'}</h2><p class="sub">${esc(c.name)} · ${esc(c.addr)}${c.code?' · קוד '+esc(c.code):''}</p>
+${p?`<div class="prev"><div class="ch"><b>ביקור קודם · ${fd(p.date)}</b><span class="ago">${ago(p.date)}</span></div><div class="chips">${chips(p.r)}</div>
+${balList(p.bal)?`<div class="sub"><b>הוסף לאיזון:</b> ${esc(balList(p.bal))}</div>`:''}${p.notes?`<div class="sub"><b>הערה:</b> ${esc(p.notes)}</div>`:''}</div>`:'<p class="note">זה הטיפול הראשון אצל הלקוח הזה.</p>'}
+<form id="vf" class="form"><label>תאריך<input type="date" name="date" value="${date}"></label>
+<fieldset><legend>בדיקת מים ואיזון</legend><div class="rd">${RD.map(([k,l,u])=>`<label class="ri"><span>${l}${k=='cya'?' <small>רבעונית</small>':''}</span><input name="r_${k}" inputmode="decimal" value="${esc(r[k]??'')}" placeholder="${u}"><small class="pv">${pv(k)}</small></label>`).join('')}</div>
+<div class="live" id="live" aria-live="polite"></div>
+<div class="bg">${BAL.map(b=>`<div class="bc"><span>${b[1]} <small>${b[2]}</small></span><div class="stp"><button type="button" data-a="dec" data-o="b_${b[0]}" data-s="0.5" aria-label="פחות">−</button><output id="b_${b[0]}" class="${bal[b[0]]?'on':''}">${fn(bal[b[0]]||0)}</output><button type="button" data-a="inc" data-o="b_${b[0]}" data-s="0.5" aria-label="עוד">+</button></div></div>`).join('')}</div></fieldset>
+<fieldset><legend>בדיקה ויזואלית</legend>${chk('pool','בריכה',v?.pool)}${chk('room','חדר מכונות',v?.room)}</fieldset>
+<fieldset><legend>אספקת חומרים ללקוח</legend><p class="hint">נכנס לגבייה ולהודעת היציאה</p>${SUP.filter(s=>s[3]).map(s=>step('s_'+s[0],s[1],s[2],sup[s[0]],1)).join('')}
+<details ${rare.some(s=>sup[s[0]])?'open':''}><summary>חומרים פחות נפוצים</summary>${rare.map(s=>step('s_'+s[0],s[1],s[2],sup[s[0]],1)).join('')}</details></fieldset>
+<fieldset><legend>הערות</legend><textarea name="notes" rows="2" placeholder="משהו לזכור לפעם הבאה">${esc(v?.notes||'')}</textarea></fieldset>
+<button class="btn pri big">שמירת טיפול</button>${v?`<button type="button" class="btn del" data-a="delv" data-id="${esc(v.id)}">מחיקת הטיפול</button>`:''}</form>`};
+
+/* ---------- לקוחות ---------- */
+V.clients=()=>`${sampleNote()}<h2>לקוחות</h2><div class="row"><input id="q" type="search" placeholder="חיפוש לקוח או כתובת" value="${esc(S.q)}"><button class="btn pri" data-a="newc">+ לקוח</button></div><div id="list"></div>`;
+function clist(){const q=S.q.trim();const cs=D.clients.filter(c=>!q||(c.name+' '+(c.addr||'')).includes(q)).sort(byName);
+ $('#list').innerHTML=cs.length?cs.map(c=>`<div class="li" data-a="open" data-id="${esc(c.id)}" role="button" tabindex="0"><div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.addr)}${has(c.day)?' · יום '+WD[c.day]:''}</div></div><span class="chev">‹</span></div>`).join(''):`<p class="empty">${q?'לא נמצא לקוח':'עוד אין לקוחות. הוסף את הראשון.'}</p>`}
+V.client=()=>{const c=cl(S.cid);if(!c)return '';const vs=visitsOf(c.id);const row=(l,x)=>x?`<dt>${l}</dt><dd>${esc(x)}</dd>`:'';
+ const open=vs.filter(billable);
+ return `<button class="back" data-a="go" data-v="clients">→ כל הלקוחות</button>
+<section class="hero"><h2>${esc(c.name)}</h2><p>${esc(c.addr)}</p><div class="acts">
+${c.addr?`<a class="btn" href="${esc(waze(c.addr))}" target="_blank" rel="noopener">ניווט בוויז</a>`:''}${c.phone?`<a class="btn" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}<button class="btn" data-a="editc" data-id="${esc(c.id)}">עריכה</button></div></section>
+<dl class="info">${row('איש קשר נוסף',[c.c2name,c.c2phone].filter(Boolean).join(' · '))}${row('קוד כניסה',c.code)}${row('יום קבוע',has(c.day)?WD[c.day]:'')}${row('גודל בריכה',c.size)}${row('סוג מערכת',c.sys)}${row('משאבה',c.pump)}${row('פילטר',c.filter)}${row('מערכת חיטוי',c.sani)}${row('מערכת חימום',c.heat)}${row('הערות',c.notes)}</dl>
+${open.length?`<p class="note">${open.length} טיפולים עם אספקה שעוד לא נגבתה — מופיעים בלשונית גבייה.</p>`:''}
+<h3 class="h">היסטוריית טיפולים (${vs.length})</h3>${vs.map(v=>vcard(v)).join('')||'<p class="empty">עוד אין טיפולים</p>'}`};
+V.cform=()=>{const c=S.cid?cl(S.cid)||{}:{};const f=(k,l,t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]||'')}" ${x}></label>`;
+ return `<button class="back" data-a="${S.cid?'open':'go'}" data-id="${esc(S.cid||'')}" data-v="clients">→ חזרה</button><h2>${S.cid?'עריכת לקוח':'לקוח חדש'}</h2>
+<form id="cf" class="form">${f('name','שם','text','required')}${f('phone','טלפון (לוואטסאפ)','tel')}
+<div class="two">${f('c2name','איש קשר נוסף')}${f('c2phone','טלפון נוסף','tel')}</div>
+${f('addr','כתובת (לניווט בוויז)')}<div class="two">${f('code','קוד כניסה לבית')}<label>יום קבוע<select name="day"><option value="">ללא</option>${WD.map((w,i)=>`<option value="${i}" ${String(c.day)===String(i)?'selected':''}>${w}</option>`).join('')}</select></label></div>
+<div class="two">${f('size','גודל בריכה','text','placeholder="למשל 40 קוב"')}<label>סוג מערכת<select name="sys">${['מלח','כלור','ברום','אחר'].map(o=>`<option ${c.sys==o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+<div class="two">${f('pump','שם משאבה')}${f('filter','שם פילטר')}</div><div class="two">${f('sani','שם מערכת חיטוי')}${f('heat','שם מערכת חימום')}</div>
+<label>הערות<textarea name="notes" rows="2">${esc(c.notes||'')}</textarea></label>
+<button class="btn pri big">שמירה</button>${S.cid?`<button type="button" class="btn del" data-a="delc" data-id="${esc(S.cid)}">מחיקת לקוח וכל הטיפולים שלו</button>`:''}</form>`};
+
+/* ---------- גבייה ---------- */
+function bill(vs){const L=[],ts=tot(vs,'sup'),tb=tot(vs,'bal');
+ SUP.forEach(([k])=>{if(ts[k])L.push({g:'s',n:supName(k)+' ×'+ts[k],q:ts[k],p:price('sup',k)})});
+ L.forEach(l=>l.sum=l.p==null?null:l.q*l.p);return{L,total:L.reduce((a,l)=>a+(l.sum||0),0),miss:L.some(l=>l.sum==null)}}
+V.billing=()=>{const rows=D.clients.map(c=>{const vs=visitsOf(c.id).filter(billable);return{c,vs,b:bill(vs)}}).filter(x=>x.vs.length);
+ const all=rows.reduce((a,x)=>a+x.b.total,0);
+ return `<h2>גבייה</h2><p class="sub">חומרים שסופקו ללקוחות ועוד לא נגבו${rows.length?' · סה״כ '+money(all):''}</p>
+ ${rows.some(x=>x.b.miss)?'<p class="warn">לחלק מהחומרים אין מחיר. מעדכנים את המחירון בהגדרות (גלגל השיניים למעלה).</p>':''}
+ ${rows.length?rows.map(({c,vs,b})=>`<article class="card"><div class="ch"><h3>${esc(c.name)}</h3><span class="ago">${fd(vs[vs.length-1].date)} – ${fd(vs[0].date)}</span></div>
+<ul class="tot">${b.L.map(l=>`<li><span>${esc(l.n)}</span><span class="${l.sum==null?'miss':''}">${l.sum==null?'אין מחיר':money(l.sum)}</span></li>`).join('')}<li class="sum"><span>סה״כ</span><span>${money(b.total)}</span></li></ul>
+<div class="acts"><button class="btn" data-a="copyb" data-id="${esc(c.id)}">העתקת סיכום</button><button class="btn pri" data-a="billed" data-id="${esc(c.id)}">סימון כנגבה</button></div></article>`).join(''):'<p class="empty">אין חומרים שממתינים לגבייה.</p>'}`};
+
+/* ---------- הגדרות ---------- */
+const pin=(f,k,l,u)=>`<div class="pr"><span>${l} <small class="ago">${u}</small></span><input id="p_${f}_${k}" inputmode="decimal" placeholder="₪" value="${esc(D.prices[f][k]??'')}" aria-label="מחיר ${l}"></div>`;
+V.settings=()=>`<button class="back" data-a="go" data-v="today">→ חזרה</button><h2>הגדרות</h2>
+<form id="sf" class="form"><fieldset><legend>מחירון חומרים</legend><p class="hint">מחיר ליחידה, בשקלים</p>${SUP.map(s=>pin('sup',s[0],s[1],s[2]||'ליחידה')).join('')}</fieldset>
+<fieldset><legend>הודעות וואטסאפ</legend><p class="hint">{אספקה} יוחלף בשורה עם החומרים שסופקו באותו טיפול, {תוצאות} בתוצאות הבדיקה, {שם} בשם הלקוח</p>
+<label>הודעת כניסה<textarea id="m_in" rows="2">${esc(D.msg.in)}</textarea></label><label>הודעת יציאה<textarea id="m_out" rows="3">${esc(D.msg.out)}</textarea></label></fieldset>
+<button class="btn pri big">שמירת הגדרות</button></form>
+<fieldset><legend>חשבון</legend><p class="sub">מחובר בתור <b dir="ltr">${esc(auth.currentUser?.email||'')}</b> · הנתונים נשמרים בענן ומסונכרנים בין המכשירים</p><button class="btn" data-a="logout">התנתקות</button></fieldset>
+<fieldset><legend>גיבוי</legend>
+<button class="btn" data-a="exp">העתקת גיבוי</button><div class="form"><label>שחזור מגיבוי<textarea id="imp" rows="3" placeholder="הדבק כאן גיבוי שהועתק"></textarea></label></div>
+<button class="btn" data-a="imp">שחזור (מחליף את הנתונים הנוכחיים)</button>
+</fieldset>`;
+
+function live(){const el=$('#live');if(!el)return;const r={};RD.forEach(([k])=>{const i=document.querySelector(`[name=r_${k}]`);r[k]=i?i.value.trim():''});const c=chips(r);el.innerHTML=c?'<span>הבדיקה עכשיו:</span>'+c:'<span>התוצאות שתרשום יופיעו כאן, צמוד לחומרים</span>'}
+function render(){if(['client','visit','tclient'].includes(S.v)&&!cl(S.cid))S.v=S.v=='client'?'clients':'treat';
+ const tab={client:'clients',cform:'clients',tclient:'treat',visit:S.back=='today'?'today':'treat',settings:''}[S.v]??S.v;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==tab));
+ app.innerHTML=V[S.v]();live();if(S.v=='clients')clist();if(S.v=='treat')tlist()}
+
+function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','code','day','size','sys','pump','filter','sani','heat','notes'].forEach(k=>o[k]=f.elements[k].value.trim());if(!o.name)return;
+ const old=S.cid&&cl(S.cid);if(old){if(old.day!==o.day)o.ord=999;Object.assign(old,o)}else{o.id=uid();o.ord=999;D.clients.push(o);S.cid=o.id}save();toast('הלקוח נשמר');go('client',{cid:S.cid})}
+function vback(){S.back=='today'?go('today',{vid:null}):go('tclient',{vid:null})}
+function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));
+ const sup={},bal={};SUP.forEach(([k])=>{const n=+$('#s_'+k).textContent;if(n)sup[k]=n});BAL.forEach(([k])=>{const n=+$('#b_'+k).textContent;if(n)bal[k]=n});
+ const old=S.vid&&D.visits.find(x=>x.id==S.vid);
+ const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,notes:g('notes'),billed:old?old.billed:false};
+ if(old&&(supList(old.sup)!=supList(sup)||balList(old.bal)!=balList(bal)))v.billed=false;
+ if(old)Object.assign(old,v);else D.visits.push(v);save();toast('הטיפול נשמר');vback()}
+function saveSettings(){SUP.forEach(([k])=>D.prices.sup[k]=$('#p_sup_'+k).value.trim().replace(',','.'));
+ D.msg={in:$('#m_in').value,out:$('#m_out').value};save();toast('ההגדרות נשמרו')}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('ההעתקה נחסמה בדפדפן הזה')}}
+const day=d=>(D.days[d]=D.days[d]||{});
+
+function act(a,id,b){
+if(CONF.includes(a)&&!b.dataset.armed){b.dataset.armed=1;const t=b.textContent;b.textContent='לחיצה נוספת לאישור';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},3000);return}
+const d=b.dataset.d;
+if(a=='go')go(b.dataset.v);
+else if(a=='day')go('today',{day:id=='w'?'w':+id});
+else if(a=='in'||a=='out'){const s=(day(d).st=day(d).st||{});s[id]={...s[id],[a]:now()};save();setTimeout(render,400)}
+else if(a=='tvisit'){const v=visitOn(id,d);go('visit',{cid:id,vid:v?v.id:null,vdate:d,back:'today'})}
+else if(a=='cancel'){const x=day(d);if(b.dataset.p=='1')x.skip=[...(x.skip||[]),id];else x.add=(x.add||[]).filter(i=>i!=id);save();toast('הוסר מהמסלול של היום');render()}
+else if(a=='restore'){const x=day(d);x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}
+else if(a=='up'||a=='down'){const{base}=route(S.day);base.forEach((c,i)=>c.ord=i);const i=base.findIndex(c=>c.id==id),j=i+(a=='up'?-1:1);if(base[j]){base[i].ord=j;base[j].ord=i}save();render()}
+else if(a=='tcl')go('tclient',{cid:id});
+else if(a=='visit')go('visit',{cid:id,vid:null,vdate:null,back:'treat'});
+else if(a=='editv'){const v=D.visits.find(x=>x.id==id);if(v)go('visit',{cid:v.cid,vid:v.id,back:'treat'})}
+else if(a=='vback')vback();
+else if(a=='open')go('client',{cid:id});
+else if(a=='newc')go('cform',{cid:null});
+else if(a=='editc')go('cform',{cid:id});
+else if(a=='inc'||a=='dec'){const o=$('#'+b.dataset.o);const n=Math.max(0,+o.textContent+(a=='inc'?1:-1)*+b.dataset.s);o.textContent=fn(n);o.classList.toggle('on',n>0)}
+else if(a=='delc'){D.clients=D.clients.filter(c=>c.id!=id);D.visits=D.visits.filter(v=>v.cid!=id);save();toast('הלקוח נמחק');go('clients')}
+else if(a=='delv'){D.visits=D.visits.filter(v=>v.id!=id);save();toast('הטיפול נמחק');vback()}
+else if(a=='billed'){D.visits.forEach(v=>{if(v.cid==id&&billable(v))v.billed=true});save();toast('סומן כנגבה');render()}
+else if(a=='copyb'){const c=cl(id);const vs=visitsOf(id).filter(billable);const{L,total,miss}=bill(vs);
+ copy(`${c.name}\nחומרים ${fd(vs[vs.length-1].date)} – ${fd(vs[0].date)}:\n`+L.map(l=>`• ${l.n}${l.sum!=null?' — '+money(l.sum):''}`).join('\n')+`\nסה״כ: ${money(total)}${miss?' (חסרים מחירים)':''}`,'הסיכום הועתק')}
+else if(a=='exp')copy(JSON.stringify(D),'הגיבוי הועתק');
+else if(a=='imp'){try{const x=JSON.parse($('#imp').value);if(!Array.isArray(x.clients)||!Array.isArray(x.visits))throw 0;const{sample,...y}=x;D={...fresh(),...y,ver:2};save();toast('הנתונים שוחזרו');go('today')}catch(err){toast('הגיבוי לא תקין')}}
+else if(a=='logout')auth.signOut()}
+
+app.addEventListener('click',e=>{const lk=e.target.closest('a');if(lk){if(lk.dataset.a)act(lk.dataset.a,lk.dataset.id,lk);return}
+ const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.id,b)});
+app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.li'))e.target.click()});
+app.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id=='cf')saveClient(e.target);if(id=='vf')saveVisit(e.target);if(id=='sf')saveSettings()});
+app.addEventListener('input',e=>{if(e.target.name&&e.target.name.startsWith('r_'))live();if(e.target.id=='q'){S.q=e.target.value;clist()}if(e.target.id=='tq'){S.tq=e.target.value;tlist()}});
+app.addEventListener('change',e=>{if(e.target.id=='addc'&&e.target.value){const x=day(dateOf(S.day)),id=e.target.value;x.add=[...(x.add||[]),id];x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}});
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('#gear').addEventListener('click',()=>go('settings'));
+const lerr=t=>{$('#lerr').textContent=t};
+function shell(inApp){$('#login').hidden=inApp;app.hidden=!inApp;document.querySelector('nav').hidden=!inApp;$('#gear').hidden=!inApp}
+const AERR={'auth/invalid-credential':'האימייל או הסיסמה לא נכונים','auth/wrong-password':'האימייל או הסיסמה לא נכונים','auth/user-not-found':'האימייל או הסיסמה לא נכונים','auth/invalid-email':'כתובת האימייל לא תקינה','auth/too-many-requests':'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות','auth/network-request-failed':'אין חיבור לאינטרנט'};
+if(!window.firebase||!FIREBASE_CONFIG.apiKey){shell(false);$('#lf').hidden=true;lerr(window.firebase?'חסרים פרטי Firebase בקובץ (FIREBASE_CONFIG).':'לא הצלחתי לטעון את Firebase. בדוק את החיבור לאינטרנט.')}
+else{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();
+ db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+ $('#lf').addEventListener('submit',async e=>{e.preventDefault();lerr('');const btn=$('#lbtn');btn.disabled=true;
+  try{await auth.signInWithEmailAndPassword($('#le').value.trim(),$('#lp').value)}catch(err){lerr(AERR[err.code]||'הכניסה נכשלה ('+err.code+')')}btn.disabled=false});
+ $('#lforgot').addEventListener('click',async()=>{const em=$('#le').value.trim();if(!em){lerr('כתוב קודם את האימייל, ואז לחץ שוב');return}
+  try{await auth.sendPasswordResetEmail(em);lerr('נשלח מייל לאיפוס סיסמה')}catch(err){lerr(AERR[err.code]||'לא הצלחתי לשלוח מייל איפוס')}});
+ auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];last={};D=fresh();
+  if(u){S={...S,v:'today',cid:null,vid:null};shell(true);app.innerHTML='<p class="empty">טוען את היומן…</p>';listen()}else{shell(false);$('#lp').value=''}})}
+}
+</script>
+</body>
+</html>
