@@ -91,6 +91,9 @@ dl.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margi
 .mv{display:flex;gap:4px}.mv button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px}.mv button:disabled{opacity:.3}
 .stt{font-size:14px;margin-top:6px;font-weight:500}.stt.s0{color:var(--mut)}.stt.s1,.stt.s2{color:var(--act)}.stt.s3{color:var(--wa)}
 .dc.wk{font-size:15px}
+.card.late{border:1.5px solid #d63b2f}.tag.red{background:#d63b2f;color:#fff}.card.paidc{opacity:.65}
+#bmsel{margin:4px 0 6px}
+.due{display:block;width:100%;text-align:start;cursor:pointer}
 .rt.done{background:color-mix(in srgb,var(--wa) 16%,var(--bg));border:1.5px solid color-mix(in srgb,var(--wa) 50%,transparent)}
 .num.ok{background:var(--wa)}.tag.ok{background:var(--wa);color:#fff;font-size:13px;padding:3px 8px}:root[data-theme=dark] .tag.ok{color:#04210f}
 .wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 8px}
@@ -116,6 +119,7 @@ fieldset{border:0;border-top:1.5px solid var(--line);margin:18px 0 0;padding:10p
 .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .bc{background:var(--card);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.bc>span{font-weight:500;font-size:15px}.bc small{color:var(--mut);font-weight:400}
 .bc .stp{justify-content:space-between}.bc .stp button{background:var(--bg)}
+input.bad{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 25%,transparent)}
 .pv{display:block;margin-top:3px;font-size:13px;color:var(--aqua)!important}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .st small{color:var(--mut)}
@@ -165,10 +169,11 @@ const FIREBASE_CONFIG={
 const K='pools.v1';
 const SUP=[['tab3','טבליות כלור','3 ק״ג',1],['tab15','טבליות כלור','15 ק״ג',1],['salt','שק מלח','',1],['lc10','כלור נוזלי','10 ליטר',1],['lc25','כלור נוזלי','25 ליטר',1],['ac10','חומצת מלח','10 ליטר',1],['ac25','חומצת מלח','25 ליטר',1],['brom','טבליות ברום','',0],['anti','אנטי כלור','',0],['php','PH+','',0]];
 const BAL=[['lc','כלור נוזלי','ליטר','ליטר'],['ac','חומצת מלח','ליטר','ליטר'],['salt','שק מלח','שקים','שק'],['tab','טבליות כלור','יחידות','יחידה'],['php','PH+','ק״ג','ק״ג'],['anti','אנטי כלור','מאות גרם','100 גרם'],['brom','טבליות ברום','יחידות','יחידה']];
-const RD=[['cl','כלור','ppm'],['ph','PH',''],['salt','מלח','ppm'],['temp','טמפ׳','°C'],['cya','ציאנורית','ppm']];
+const RD=[['cl','כלור','ppm'],['ph','PH',''],['salt','מלח','ppm'],['temp','טמפ׳','°C'],['cya','ציאנורית','ppm'],['ec','מוליכות','300–900'],['ecTo','ערך חדש','','כוון ל']];
+const MN=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],WL=['א','ב','ג','ד','ה','ו','ש'];
 const MSG={in:'נכנס 🙏',out:'יצאתי, תודה 🙏{אספקה}'};const OLD_IN='שלום {שם}, הגעתי לטיפול בבריכה.';
-const CONF=['cancel','delc','delv','billed','imp'];
+const CONF=['cancel','delc','delv','imp'];
 const $=s=>document.querySelector(s);const app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -188,15 +193,29 @@ const cl=id=>D.clients.find(c=>c.id==id);
 const visitsOf=cid=>D.visits.filter(v=>v.cid==cid).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 const visitOn=(cid,date)=>D.visits.find(v=>v.cid==cid&&v.date==date);
 const waze=a=>'https://waze.com/ul?q='+encodeURIComponent(a)+'&navigate=yes';
-const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d[0]=='0')d='972'+d.slice(1);return d};
+const normPh=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('972'))d='0'+d.slice(3);return d};
+const phoneOk=p=>{const d=normPh(p);return !d||/^0(5\d{8}|7\d{8}|[2-489]\d{7})$/.test(d)};
+const waNum=p=>{const d=normPh(p);return d&&phoneOk(d)?'972'+d.slice(1):''};
 const supName=k=>{const s=SUP.find(x=>x[0]==k);return s?s[1]+(s[2]?' '+s[2]:''):k};
 const balName=k=>(BAL.find(x=>x[0]==k)||[,k])[1];
 const balQty=(k,n)=>k=='anti'?fn(n*100)+' גרם':k=='salt'?'×'+fn(n):k=='tab'||k=='brom'?fn(n)+' יח׳':k=='php'?fn(n)+' ק״ג':fn(n)+' ליטר';
-const chips=r=>RD.filter(x=>r&&has(r[x[0]])).map(x=>`<span class="chip"><b>${x[1]}</b> ${esc(r[x[0]])}${x[0]=='temp'?'°':''}</span>`).join('');
+const chips=r=>RD.filter(x=>r&&has(r[x[0]])).map(x=>`<span class="chip"><b>${x[3]||x[1]}</b> ${esc(r[x[0]])}${x[0]=='temp'?'°':x[0]=='ecTo'?esc(r.ecU||''):''}</span>`).join('');
 const supList=sup=>Object.entries(sup||{}).filter(e=>e[1]>0).map(([k,n])=>supName(k)+' ×'+n).join(', ');
 const balList=bal=>Object.entries(bal||{}).filter(e=>e[1]>0).map(([k,n])=>balName(k)+' '+balQty(k,n)).join(', ');
 const tot=(vs,f)=>{const t={};vs.forEach(v=>Object.entries(v[f]||{}).forEach(([k,n])=>{if(n>0)t[k]=(t[k]||0)+n}));return t};
-const billable=v=>!v.billed&&!!supList(v.sup);
+const num=x=>has(x)&&!isNaN(+x)?+x:null;
+const mKey=d=>d.slice(0,7);const mName=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const mShift=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+function mbill(c,m){const vs=D.visits.filter(v=>v.cid==c.id&&v.date.slice(0,7)==m),ts=tot(vs,'sup'),L=[];
+ if(c.pay!='y')L.push({n:'אחזקה חודשית',sum:num(c.mprice)});
+ SUP.forEach(([k])=>{if(ts[k]){const p=price('sup',k);L.push({n:supName(k)+' ×'+ts[k],sum:p==null?null:p*ts[k]})}});
+ return{L,total:L.reduce((a,l)=>a+(l.sum||0),0),miss:L.some(l=>l.sum==null)}}
+const bst=(m,cid)=>((D.bills||{})[m]||{})[cid]||{};
+function annual(c){if(c.pay!='y'||!c.ydate)return null;const[,mm,dd]=c.ydate.split('-');let y=new Date().getFullYear(),due=y+'-'+mm+'-'+dd;
+ if(days(due)>60){y++;due=y+'-'+mm+'-'+dd}return{due,y,left:-days(due),paid:String(c.yPaid)==String(y)}}
+function dueNow(){const t=new Date(),dd=t.getDate(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),cur=mKey(today()),prev=mShift(cur,-1);
+ const req=D.clients.filter(c=>{const s=c.sendAt=='start';if(s&&dd>7||!s&&dd<last-2)return false;const m=s?prev:cur;return mbill(c,m).L.length&&!bst(m,c.id).sent&&!bst(m,c.id).paid}).length;
+ const ann=D.clients.filter(c=>{const a=annual(c);return a&&!a.paid&&a.left<=30}).length;return{req,ann}}
 const price=(f,k)=>{const p=D.prices[f][k];return has(p)&&!isNaN(+p)?+p:null};
 
 function seed(){const d=n=>{const x=new Date();x.setDate(x.getDate()-n);return ds(x)};const ok={ok:true,note:''};const wd=new Date().getDay();
@@ -208,26 +227,27 @@ visits:[
 {id:'v2',cid:'a',date:d(7),pool:ok,room:{ok:false,note:'טפטוף קטן במסנן'},r:{cl:'1.8',ph:'7.5',salt:'3300',temp:'26',cya:''},bal:{salt:1},sup:{salt:2},notes:'',billed:false},
 {id:'v3',cid:'b',date:d(7),pool:{ok:false,note:'אצות בפינה'},room:ok,r:{cl:'0.5',ph:'7.6',salt:'',temp:'25',cya:''},bal:{lc:2.5},sup:{lc25:1,tab15:1},notes:'לבדוק שוב את הפינה',billed:false}]}}
 
-let D;const fresh=()=>({ver:2,clients:[],visits:[],days:{},prices:{sup:{},bal:{}},msg:{...MSG}});D=fresh();
+let D;const fresh=()=>({ver:2,clients:[],visits:[],days:{},bills:{},prices:{sup:{},bal:{}},msg:{...MSG}});D=fresh();
 let db=null,auth=null,last={},unsub=[],pend=false;
 const sj=o=>Array.isArray(o)?'['+o.map(sj).join(',')+']':o&&typeof o=='object'?'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+sj(o[k])).join(',')+'}':JSON.stringify(o??null);
-function docsOf(){const m={};D.clients.forEach(c=>m['clients/'+c.id]=c);D.visits.forEach(v=>m['visits/'+v.id]=v);Object.entries(D.days).forEach(([k,v])=>m['days/'+k]=v);m['meta/settings']={prices:D.prices,msg:D.msg};return m}
+function docsOf(){const m={};D.clients.forEach(c=>m['clients/'+c.id]=c);D.visits.forEach(v=>m['visits/'+v.id]=v);Object.entries(D.days).forEach(([k,v])=>m['days/'+k]=v);Object.entries(D.bills||{}).forEach(([k,v])=>m['bills/'+k]=v);m['meta/settings']={prices:D.prices,msg:D.msg};return m}
 function save(){if(!db||!auth.currentUser)return;const cur=docsOf(),ops=[];
  for(const p in cur){const j=sj(cur[p]);if(j!==last[p]){ops.push(['set',p,JSON.parse(j)]);last[p]=j}}
  for(const p in last)if(!(p in cur)){ops.push(['del',p]);delete last[p]}
  for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([t,p,d])=>{const r=db.doc('pool/data/'+p);t=='set'?b.set(r,d):b.delete(r)});b.commit().catch(e=>{console.error(e);toast(e.code=='permission-denied'?'אין הרשאה לשמור':'שגיאה בשמירה לענן')})}}
 function soon(){if(['visit','cform','settings'].includes(S.v))pend=true;else render()}
-function listen(){let first=0;const done=()=>{if(++first==4)render()};
+function listen(){let first=0;const done=()=>{if(++first==5)render()};
  const col=(name,apply)=>{let init=true;unsub.push(db.collection('pool/data/'+name).onSnapshot(snap=>{
   snap.docChanges().forEach(ch=>{const p=name+'/'+ch.doc.id;if(ch.type=='removed'){apply(ch.doc.id,null);delete last[p]}else{const d=ch.doc.data();apply(ch.doc.id,d);last[p]=sj(name=='meta'?{prices:D.prices,msg:D.msg}:d)}});
   if(init){init=false;done()}else if(!snap.metadata.hasPendingWrites)soon()},err=>{console.error(err);if(err.code=='permission-denied'){auth.signOut();lerr('לחשבון הזה אין הרשאה ליומן.')}else toast('בעיה בחיבור לענן')}))};
  const upsert=arr=>(id,d)=>{const i=D[arr].findIndex(x=>x.id==id);if(!d){if(i>-1)D[arr].splice(i,1);return}d.id=id;if(i>-1)D[arr][i]=d;else D[arr].push(d)};
  col('clients',upsert('clients'));col('visits',upsert('visits'));
  col('days',(id,d)=>{if(d)D.days[id]=d;else delete D.days[id]});
+ col('bills',(id,d)=>{D.bills=D.bills||{};if(d)D.bills[id]=d;else delete D.bills[id]});
  col('meta',(id,d)=>{if(id=='settings'&&d){D.prices={sup:{},bal:{},...(d.prices||{})};D.msg={...MSG,...(d.msg||{})}}})}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
 
-let S={v:'today',day:new Date().getDay()==6?'w':new Date().getDay(),q:'',tq:'',cid:null,vid:null,vdate:null,back:'treat'};
+let S={bm:new Date().getDate()<=10?mShift(mKey(today()),-1):mKey(today()),v:'today',day:new Date().getDay()==6?'w':new Date().getDay(),q:'',tq:'',cid:null,vid:null,vdate:null,back:'treat'};
 function go(v,p={}){S={...S,v,...p};pend=false;render();scrollTo(0,0)}
 const V={};
 const sampleNote=()=>'';
@@ -267,7 +287,8 @@ V.today=()=>{if(S.day==='w')return weekView();const i=S.day,{date,base,add}=rout
  const done=all.filter(c=>((D.days[date]||{}).st||{})[c.id]?.out).length;
  const sk=((D.days[date]||{}).skip||[]).map(cl).filter(c=>c&&!all.includes(c));
  const others=D.clients.filter(c=>!all.includes(c)&&!sk.includes(c)).sort(byName);
- return `${sampleNote()}<h2>${isT?'היום, יום '+WD[i]:'יום '+WD[i]} · ${fd(date)}</h2><p class="sub">${all.length?all.length+' לקוחות במסלול · '+done+' סיימנו':'אין לקוחות ביום הזה'}</p>
+ const dn=isT?dueNow():{req:0,ann:0},dm=new Date().getDate()<=7?mShift(mKey(today()),-1):mKey(today());
+ return `${dn.req||dn.ann?`<button class="note due" data-a="gobill" data-m="${dm}">${[dn.req?dn.req+' בקשות תשלום לשליחה':'',dn.ann?dn.ann+' תשלומים שנתיים מתקרבים':''].filter(Boolean).join(' · ')} ‹ לגבייה</button>`:''}${sampleNote()}<h2>${isT?'היום, יום '+WD[i]:'יום '+WD[i]} · ${fd(date)}</h2><p class="sub">${all.length?all.length+' לקוחות במסלול · '+done+' סיימנו':'אין לקוחות ביום הזה'}</p>
  ${dayBar()}
  ${all.map((c,n)=>rcard(c,n,date,n<base.length,n==0,n==base.length-1)).join('')}
  ${sk.length?`<h3 class="h">לא מתבצע ביום הזה</h3>${sk.map(c=>`<div class="li"><div><h3>${esc(c.name)}</h3><div class="sub">יופיע כ"לא בוצע" בסטטוס השבועי</div></div><button class="lnk" data-a="restore" data-id="${esc(c.id)}" data-d="${date}">החזרה למסלול</button></div>`).join('')}`:''}
@@ -304,7 +325,8 @@ V.visit=()=>{const c=cl(S.cid);if(!c)return '';const v=S.vid?D.visits.find(x=>x.
 ${p?`<div class="prev"><div class="ch"><b>ביקור קודם · ${fd(p.date)}</b><span class="ago">${ago(p.date)}</span></div><div class="chips">${chips(p.r)}</div>
 ${balList(p.bal)?`<div class="sub"><b>הוסף לאיזון:</b> ${esc(balList(p.bal))}</div>`:''}${p.notes?`<div class="sub"><b>הערה:</b> ${esc(p.notes)}</div>`:''}</div>`:'<p class="note">זה הטיפול הראשון אצל הלקוח הזה.</p>'}
 <form id="vf" class="form"><label>תאריך<input type="date" name="date" value="${date}"></label>
-<fieldset><legend>בדיקת מים ואיזון</legend><div class="rd">${RD.map(([k,l,u])=>`<label class="ri"><span>${l}${k=='cya'?' <small>רבעונית</small>':''}</span><input name="r_${k}" inputmode="decimal" value="${esc(r[k]??'')}" placeholder="${u}"><small class="pv">${pv(k)}</small></label>`).join('')}</div>
+<fieldset><legend>בדיקת מים ואיזון</legend><div class="rd">${RD.map(([k,l,u])=>{const pct=c.saltUnit=='pct';if(k=='ecTo'){l='ערך חדש שהוזן';u=pct?'0–100 %':'300–900'}
+ return `<label class="ri"><span>${l}${k=='cya'?' <small>רבעונית</small>':k=='ecTo'?` <small>${pct?'באחוזים':'מוליכות'}</small>`:''}</span><input name="r_${k}" inputmode="${k=='ec'||k=='ecTo'?'numeric':'decimal'}" ${k=='ec'||k=='ecTo'&&!pct?'maxlength="3"':''} data-rng="${k=='ec'?'300-900':k=='ecTo'?(pct?'0-100':'300-900'):''}" value="${esc(r[k]??'')}" placeholder="${u}"><small class="pv">${pv(k)}</small></label>`}).join('')}</div>
 <div class="live" id="live" aria-live="polite"></div>
 <div class="bg">${BAL.map(b=>`<div class="bc"><span>${b[1]} <small>${b[2]}</small></span><div class="stp"><button type="button" data-a="dec" data-o="b_${b[0]}" data-s="0.5" aria-label="פחות">−</button><output id="b_${b[0]}" class="${bal[b[0]]?'on':''}">${fn(bal[b[0]]||0)}</output><button type="button" data-a="inc" data-o="b_${b[0]}" data-s="0.5" aria-label="עוד">+</button></div></div>`).join('')}</div></fieldset>
 <fieldset><legend>בדיקה ויזואלית</legend>${chk('pool','בריכה',v?.pool)}${chk('room','חדר מכונות',v?.room)}</fieldset>
@@ -318,12 +340,10 @@ V.clients=()=>`${sampleNote()}<h2>לקוחות</h2><div class="row"><input id="q
 function clist(){const q=S.q.trim();const cs=D.clients.filter(c=>!q||(c.name+' '+(c.addr||'')).includes(q)).sort(byName);
  $('#list').innerHTML=cs.length?cs.map(c=>`<div class="li" data-a="open" data-id="${esc(c.id)}" role="button" tabindex="0"><div><h3>${esc(c.name)}</h3><div class="sub">${esc(c.addr)}${has(c.day)?' · יום '+WD[c.day]:''}</div></div><span class="chev">‹</span></div>`).join(''):`<p class="empty">${q?'לא נמצא לקוח':'עוד אין לקוחות. הוסף את הראשון.'}</p>`}
 V.client=()=>{const c=cl(S.cid);if(!c)return '';const vs=visitsOf(c.id);const row=(l,x)=>x?`<dt>${l}</dt><dd>${esc(x)}</dd>`:'';
- const open=vs.filter(billable);
  return `<button class="back" data-a="go" data-v="clients">→ כל הלקוחות</button>
 <section class="hero"><h2>${esc(c.name)}</h2><p>${esc(c.addr)}</p><div class="acts">
 ${c.addr?`<a class="btn" href="${esc(waze(c.addr))}" target="_blank" rel="noopener">ניווט בוויז</a>`:''}${c.phone?`<a class="btn" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}<button class="btn" data-a="editc" data-id="${esc(c.id)}">עריכה</button></div></section>
-<dl class="info">${row('איש קשר נוסף',[c.c2name,c.c2phone].filter(Boolean).join(' · '))}${row('קוד כניסה',c.code)}${row('יום קבוע',has(c.day)?WD[c.day]:'')}${row('גודל בריכה',c.size)}${row('סוג מערכת',c.sys)}${row('משאבה',c.pump)}${row('פילטר',c.filter)}${row('מערכת חיטוי',c.sani)}${row('מערכת חימום',c.heat)}${row('הערות',c.notes)}</dl>
-${open.length?`<p class="note">${open.length} טיפולים עם אספקה שעוד לא נגבתה — מופיעים בלשונית גבייה.</p>`:''}
+<dl class="info">${row('איש קשר נוסף',[c.c2name,c.c2phone].filter(Boolean).join(' · '))}${row('קוד כניסה',c.code)}${row('יום קבוע',has(c.day)?WD[c.day]:'')}${row('גודל בריכה',c.size)}${row('סוג מערכת',c.sys)}${row('משאבה',c.pump)}${row('פילטר',c.filter)}${row('מערכת חיטוי',c.sani)}${row('מערכת חימום',c.heat)}${row('כיוון מכשיר המלח',c.saltUnit=='pct'?'באחוזים':'מוליכות חשמלית')}${row('תשלום',c.pay=='y'?['שנתי',num(c.yprice)!=null?money(num(c.yprice)):'',c.ydate?'בתאריך '+fd(c.ydate).split('.').slice(0,2).join('.'):''].filter(Boolean).join(' · '):['חודשי',num(c.mprice)!=null?money(num(c.mprice)):'אין מחיר'].join(' · '))}${row('בקשת תשלום',c.sendAt=='start'?'בתחילת החודש הבא':'בסוף החודש')}${row('הערות',c.notes)}</dl>${!phoneOk(c.phone)?'<p class="warn">מספר הטלפון לא תקין, ולכן הודעות וואטסאפ לא יישלחו. לוחצים "עריכה" ומתקנים.</p>':''}
 <h3 class="h">היסטוריית טיפולים (${vs.length})</h3>${vs.map(v=>vcard(v)).join('')||'<p class="empty">עוד אין טיפולים</p>'}`};
 V.cform=()=>{const c=S.cid?cl(S.cid)||{}:{};const f=(k,l,t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]||'')}" ${x}></label>`;
  return `<button class="back" data-a="${S.cid?'open':'go'}" data-id="${esc(S.cid||'')}" data-v="clients">→ חזרה</button><h2>${S.cid?'עריכת לקוח':'לקוח חדש'}</h2>
@@ -332,20 +352,36 @@ V.cform=()=>{const c=S.cid?cl(S.cid)||{}:{};const f=(k,l,t='text',x='')=>`<label
 ${f('addr','כתובת (לניווט בוויז)')}<div class="two">${f('code','קוד כניסה לבית')}<label>יום קבוע<select name="day"><option value="">ללא</option>${WD.map((w,i)=>`<option value="${i}" ${String(c.day)===String(i)?'selected':''}>${w}</option>`).join('')}</select></label></div>
 <div class="two">${f('size','גודל בריכה','text','placeholder="למשל 40 קוב"')}<label>סוג מערכת<select name="sys">${['מלח','כלור','ברום','אחר'].map(o=>`<option ${c.sys==o?'selected':''}>${o}</option>`).join('')}</select></label></div>
 <div class="two">${f('pump','שם משאבה')}${f('filter','שם פילטר')}</div><div class="two">${f('sani','שם מערכת חיטוי')}${f('heat','שם מערכת חימום')}</div>
+<label>מכשיר המלח מכוון לפי<select name="saltUnit"><option value="ec" ${c.saltUnit!='pct'?'selected':''}>מוליכות חשמלית (300–900)</option><option value="pct" ${c.saltUnit=='pct'?'selected':''}>אחוזים (0–100)</option></select></label>
+<fieldset><legend>תשלום</legend><label>סוג תשלום<select name="pay" id="paysel"><option value="m" ${c.pay!='y'?'selected':''}>חודשי</option><option value="y" ${c.pay=='y'?'selected':''}>שנתי</option></select></label>
+<div class="pm" ${c.pay=='y'?'hidden':''}>${f('mprice','מחיר אחזקה חודשית (₪)','text','inputmode="decimal"')}</div>
+<div class="py two" ${c.pay=='y'?'':'hidden'}>${f('yprice','מחיר שנתי (₪)','text','inputmode="decimal"')}${f('ydate','תאריך התשלום השנתי','date')}</div>
+<label>מתי לשלוח בקשת תשלום<select name="sendAt"><option value="end" ${c.sendAt!='start'?'selected':''}>בסוף החודש (על החודש הנוכחי)</option><option value="start" ${c.sendAt=='start'?'selected':''}>בתחילת החודש הבא (על החודש שעבר)</option></select></label>
+<p class="hint py" ${c.pay=='y'?'':'hidden'}>ללקוח שנתי נשלחת כל חודש רק בקשה על החומרים שסופקו, ותזכורת על התשלום השנתי מופיעה חודש לפני התאריך.</p></fieldset>
+<p id="cferr" class="warn" hidden></p>
 <label>הערות<textarea name="notes" rows="2">${esc(c.notes||'')}</textarea></label>
 <button class="btn pri big">שמירה</button>${S.cid?`<button type="button" class="btn del" data-a="delc" data-id="${esc(S.cid)}">מחיקת לקוח וכל הטיפולים שלו</button>`:''}</form>`};
 
 /* ---------- גבייה ---------- */
-function bill(vs){const L=[],ts=tot(vs,'sup'),tb=tot(vs,'bal');
- SUP.forEach(([k])=>{if(ts[k])L.push({g:'s',n:supName(k)+' ×'+ts[k],q:ts[k],p:price('sup',k)})});
- L.forEach(l=>l.sum=l.p==null?null:l.q*l.p);return{L,total:L.reduce((a,l)=>a+(l.sum||0),0),miss:L.some(l=>l.sum==null)}}
-V.billing=()=>{const rows=D.clients.map(c=>{const vs=visitsOf(c.id).filter(billable);return{c,vs,b:bill(vs)}}).filter(x=>x.vs.length);
- const all=rows.reduce((a,x)=>a+x.b.total,0);
- return `<h2>גבייה</h2><p class="sub">חומרים שסופקו ללקוחות ועוד לא נגבו${rows.length?' · סה״כ '+money(all):''}</p>
- ${rows.some(x=>x.b.miss)?'<p class="warn">לחלק מהחומרים אין מחיר. מעדכנים את המחירון בהגדרות (גלגל השיניים למעלה).</p>':''}
- ${rows.length?rows.map(({c,vs,b})=>`<article class="card"><div class="ch"><h3>${esc(c.name)}</h3><span class="ago">${fd(vs[vs.length-1].date)} – ${fd(vs[0].date)}</span></div>
-<ul class="tot">${b.L.map(l=>`<li><span>${esc(l.n)}</span><span class="${l.sum==null?'miss':''}">${l.sum==null?'אין מחיר':money(l.sum)}</span></li>`).join('')}<li class="sum"><span>סה״כ</span><span>${money(b.total)}</span></li></ul>
-<div class="acts"><button class="btn" data-a="copyb" data-id="${esc(c.id)}">העתקת סיכום</button><button class="btn pri" data-a="billed" data-id="${esc(c.id)}">סימון כנגבה</button></div></article>`).join(''):'<p class="empty">אין חומרים שממתינים לגבייה.</p>'}`};
+function waBtn(c,text,label,act,extra='',pri=false){const ph=waNum(c.phone),cls=`btn wa ${pri?'pri':''}`,at=`data-a="${act}" data-id="${esc(c.id)}" ${extra}`;
+ return ph?`<a class="${cls}" href="${esc('https://wa.me/'+ph+'?text='+encodeURIComponent(text))}" target="_blank" rel="noopener" ${at}>${label}</a>`:`<button class="${cls}" ${at}>${label}</button>`}
+function reqText(c,m){const{L,total}=mbill(c,m);return `שלום ${c.name}, בקשת תשלום לחודש ${mName(m)}:\n`+L.map(l=>`• ${l.n}${l.sum!=null?' — '+money(l.sum):''}`).join('\n')+`\nסה״כ: ${money(total)}\nתודה 🙏`}
+function annText(c,a){return `שלום ${c.name}, תזכורת: התשלום השנתי עבור אחזקת הבריכה${num(c.yprice)!=null?' ('+money(num(c.yprice))+')':''} יחול ב־${fd(a.due)}. תודה 🙏`}
+V.billing=()=>{const m=S.bm,cur=mKey(today());
+ const ann=D.clients.map(c=>({c,a:annual(c)})).filter(x=>x.a&&!x.a.paid&&x.a.left<=30).sort((p,q)=>p.a.left-q.a.left);
+ const rows=D.clients.map(c=>({c,b:mbill(c,m),st:bst(m,c.id)})).filter(x=>x.b.L.length).sort((p,q)=>(!!p.st.paid-!!q.st.paid)||(!!p.st.sent-!!q.st.sent)||byName(p.c,q.c));
+ const months=[...Array(6)].map((_,i)=>mShift(cur,-5+i)).reverse();
+ return `<h2>גבייה</h2>
+ ${ann.length?`<h3 class="h">תשלומים שנתיים מתקרבים</h3>${ann.map(({c,a})=>`<article class="card ${a.left<0?'late':''}"><div class="ch"><h3>${esc(c.name)}</h3><span class="tag ${a.left<0?'red':''}">${a.left<0?'עבר לפני '+(-a.left)+' ימים':a.left==0?'היום':'בעוד '+a.left+' ימים'}</span></div>
+  <div class="sub">תשלום שנתי${num(c.yprice)!=null?' · '+money(num(c.yprice)):''} · ${fd(a.due)}${c.yRem?' · תזכורת נשלחה '+fd(c.yRem):''}</div>
+  <div class="acts">${waBtn(c,annText(c,a),'שליחת תזכורת','yrem','',!c.yRem)}<button class="btn" data-a="ypaid" data-id="${esc(c.id)}">התשלום השנתי התקבל</button></div></article>`).join('')}`:''}
+ <h3 class="h">בקשות תשלום חודשיות</h3>
+ <select id="bmsel" aria-label="בחירת חודש">${months.map(x=>`<option value="${x}" ${x==m?'selected':''}>${mName(x)}${x==cur?' (החודש)':''}</option>`).join('')}</select>
+ ${rows.some(x=>x.b.miss)?'<p class="warn">לחלק מהשורות אין מחיר: מחיר אחזקה חסר בכרטיס הלקוח, או מחיר חומר חסר במחירון (גלגל השיניים למעלה).</p>':''}
+ ${rows.length?rows.map(({c,b,st})=>`<article class="card ${st.paid?'paidc':''}"><div class="ch"><h3>${esc(c.name)}</h3><span class="tag ${st.paid?'ok':''}">${st.paid?'שולם':st.sent?'נשלח '+fd(st.sent):'לא נשלח'}</span></div>
+  <div class="sub">${c.pay=='y'?'לקוח שנתי · רק חומרים':'לקוח חודשי'} · ${c.sendAt=='start'?'שליחה בתחילת החודש הבא':'שליחה בסוף החודש'}</div>
+  <ul class="tot">${b.L.map(l=>`<li><span>${esc(l.n)}</span><span class="${l.sum==null?'miss':''}">${l.sum==null?'אין מחיר':money(l.sum)}</span></li>`).join('')}<li class="sum"><span>סה״כ</span><span>${money(b.total)}</span></li></ul>
+  <div class="acts">${st.paid?'':waBtn(c,reqText(c,m),st.sent?'שליחה שוב':'שליחת בקשת תשלום','bsend',`data-m="${m}"`,!st.sent)}<button class="btn" data-a="bpaid" data-id="${esc(c.id)}" data-m="${m}">${st.paid?'ביטול סימון "שולם"':'סימון כשולם'}</button></div></article>`).join(''):`<p class="empty">אין מה לגבות על ${mName(m)}.</p>`}`};
 
 /* ---------- הגדרות ---------- */
 const pin=(f,k,l,u)=>`<div class="pr"><span>${l} <small class="ago">${u}</small></span><input id="p_${f}_${k}" inputmode="decimal" placeholder="₪" value="${esc(D.prices[f][k]??'')}" aria-label="מחיר ${l}"></div>`;
@@ -366,10 +402,11 @@ function render(){if(['client','visit','tclient'].includes(S.v)&&!cl(S.cid))S.v=
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==tab));
  app.innerHTML=V[S.v]();live();if(S.v=='clients')clist();if(S.v=='treat')tlist()}
 
-function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','code','day','size','sys','pump','filter','sani','heat','notes'].forEach(k=>o[k]=f.elements[k].value.trim());if(!o.name)return;
+function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','code','day','size','sys','pump','filter','sani','heat','notes','saltUnit','pay','mprice','yprice','ydate','sendAt'].forEach(k=>o[k]=f.elements[k].value.trim());if(!o.name)return;
+ const bad=[['phone','טלפון'],['c2phone','טלפון נוסף']].find(([k])=>!phoneOk(o[k]));if(bad){const e=$('#cferr');e.hidden=false;e.textContent=`מספר ה${bad[1]} לא תקין. נייד צריך 10 ספרות שמתחילות ב־05 (למשל 054-1234567).`;f.elements[bad[0]].focus();return}
  const old=S.cid&&cl(S.cid);if(old){if(old.day!==o.day)o.ord=999;Object.assign(old,o)}else{o.id=uid();o.ord=999;D.clients.push(o);S.cid=o.id}save();toast('הלקוח נשמר');go('client',{cid:S.cid})}
 function vback(){S.back=='today'?go('today',{vid:null}):go('tclient',{vid:null})}
-function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));
+function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));if(r.ecTo)r.ecU=cl(S.cid)?.saltUnit=='pct'?'%':'';
  const sup={},bal={};SUP.forEach(([k])=>{const n=+$('#s_'+k).textContent;if(n)sup[k]=n});BAL.forEach(([k])=>{const n=+$('#b_'+k).textContent;if(n)bal[k]=n});
  const old=S.vid&&D.visits.find(x=>x.id==S.vid);
  const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,notes:g('notes'),billed:old?old.billed:false};
@@ -385,7 +422,7 @@ if(CONF.includes(a)&&!b.dataset.armed){b.dataset.armed=1;const t=b.textContent;b
 const d=b.dataset.d;
 if(a=='go')go(b.dataset.v);
 else if(a=='day')go('today',{day:id=='w'?'w':+id});
-else if(a=='in'||a=='out'){const s=(day(d).st=day(d).st||{});s[id]={...s[id],[a]:now()};save();setTimeout(render,400)}
+else if(a=='in'||a=='out'){if(b.tagName!='A'&&cl(id)?.phone)toast('מספר הטלפון של הלקוח לא תקין, מתקנים בכרטיס הלקוח');const s=(day(d).st=day(d).st||{});s[id]={...s[id],[a]:now()};save();setTimeout(render,400)}
 else if(a=='tvisit'){const v=visitOn(id,d);go('visit',{cid:id,vid:v?v.id:null,vdate:d,back:'today'})}
 else if(a=='cancel'){const x=day(d);if(b.dataset.p=='1')x.skip=[...(x.skip||[]),id];else x.add=(x.add||[]).filter(i=>i!=id);save();toast('הוסר מהמסלול של היום');render()}
 else if(a=='restore'){const x=day(d);x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}
@@ -400,9 +437,11 @@ else if(a=='editc')go('cform',{cid:id});
 else if(a=='inc'||a=='dec'){const o=$('#'+b.dataset.o);const n=Math.max(0,+o.textContent+(a=='inc'?1:-1)*+b.dataset.s);o.textContent=fn(n);o.classList.toggle('on',n>0)}
 else if(a=='delc'){D.clients=D.clients.filter(c=>c.id!=id);D.visits=D.visits.filter(v=>v.cid!=id);save();toast('הלקוח נמחק');go('clients')}
 else if(a=='delv'){D.visits=D.visits.filter(v=>v.id!=id);save();toast('הטיפול נמחק');vback()}
-else if(a=='billed'){D.visits.forEach(v=>{if(v.cid==id&&billable(v))v.billed=true});save();toast('סומן כנגבה');render()}
-else if(a=='copyb'){const c=cl(id);const vs=visitsOf(id).filter(billable);const{L,total,miss}=bill(vs);
- copy(`${c.name}\nחומרים ${fd(vs[vs.length-1].date)} – ${fd(vs[0].date)}:\n`+L.map(l=>`• ${l.n}${l.sum!=null?' — '+money(l.sum):''}`).join('\n')+`\nסה״כ: ${money(total)}${miss?' (חסרים מחירים)':''}`,'הסיכום הועתק')}
+else if(a=='bsend'){const m=b.dataset.m;D.bills=D.bills||{};D.bills[m]={...(D.bills[m]||{}),[id]:{...bst(m,id),sent:today()}};save();if(b.tagName!='A')toast('מספר הטלפון של הלקוח לא תקין, מתקנים בכרטיס הלקוח');setTimeout(render,400)}
+else if(a=='bpaid'){const m=b.dataset.m,st=bst(m,id);D.bills=D.bills||{};D.bills[m]={...(D.bills[m]||{}),[id]:{...st,paid:!st.paid}};save();render()}
+else if(a=='yrem'){const c=cl(id);c.yRem=today();save();if(b.tagName!='A')toast('מספר הטלפון של הלקוח לא תקין, מתקנים בכרטיס הלקוח');setTimeout(render,400)}
+else if(a=='ypaid'){const c=cl(id),x=annual(c);if(x){c.yPaid=x.y;delete c.yRem;save();toast('התשלום השנתי סומן כהתקבל');render()}}
+else if(a=='gobill')go('billing',{bm:b.dataset.m||S.bm})
 else if(a=='exp')copy(JSON.stringify(D),'הגיבוי הועתק');
 else if(a=='imp'){try{const x=JSON.parse($('#imp').value);if(!Array.isArray(x.clients)||!Array.isArray(x.visits))throw 0;const{sample,...y}=x;D={...fresh(),...y,ver:2};save();toast('הנתונים שוחזרו');go('today')}catch(err){toast('הגיבוי לא תקין')}}
 else if(a=='logout')auth.signOut()}
@@ -411,8 +450,8 @@ app.addEventListener('click',e=>{const lk=e.target.closest('a');if(lk){if(lk.dat
  const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.id,b)});
 app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.li'))e.target.click()});
 app.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id=='cf')saveClient(e.target);if(id=='vf')saveVisit(e.target);if(id=='sf')saveSettings()});
-app.addEventListener('input',e=>{if(e.target.name&&e.target.name.startsWith('r_'))live();if(e.target.id=='q'){S.q=e.target.value;clist()}if(e.target.id=='tq'){S.tq=e.target.value;tlist()}});
-app.addEventListener('change',e=>{if(e.target.id=='addc'&&e.target.value){const x=day(dateOf(S.day)),id=e.target.value;x.add=[...(x.add||[]),id];x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}});
+app.addEventListener('input',e=>{const rg=e.target.dataset&&e.target.dataset.rng;if(rg){const[lo,hi]=rg.split('-').map(Number),v=e.target.value.trim();e.target.classList.toggle('bad',v!==''&&(isNaN(+v)||+v<lo||+v>hi))}if(e.target.name&&e.target.name.startsWith('r_'))live();if(e.target.id=='q'){S.q=e.target.value;clist()}if(e.target.id=='tq'){S.tq=e.target.value;tlist()}});
+app.addEventListener('change',e=>{if(e.target.id=='bmsel'){S.bm=e.target.value;render()}if(e.target.id=='paysel'){const y=e.target.value=='y';document.querySelectorAll('.pm').forEach(x=>x.hidden=y);document.querySelectorAll('.py').forEach(x=>x.hidden=!y)}if(e.target.id=='addc'&&e.target.value){const x=day(dateOf(S.day)),id=e.target.value;x.add=[...(x.add||[]),id];x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#gear').addEventListener('click',()=>go('settings'));
 const lerr=t=>{$('#lerr').textContent=t};
