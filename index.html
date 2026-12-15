@@ -115,7 +115,7 @@ fieldset{border:0;border-top:1.5px solid var(--line);margin:18px 0 0;padding:10p
 .rd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ri{margin:0!important}.ri>span{color:var(--ink);font-weight:500}.ri small{font-weight:400;color:var(--mut)}
 .live{position:sticky;top:0;z-index:2;background:var(--bg);margin:12px 0 8px;padding:8px 0;border-bottom:1.5px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
-.live .chip{background:var(--card)}
+.live .chip{background:var(--card)}.live .lt{color:var(--ink);font-size:16px;width:100%}.live .lc{display:flex;flex-wrap:wrap;gap:6px}
 .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .bc{background:var(--card);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.bc>span{font-weight:500;font-size:15px}.bc small{color:var(--mut);font-weight:400}
 .bc .stp{justify-content:space-between}.bc .stp button{background:var(--bg)}
@@ -399,7 +399,7 @@ V.settings=()=>`<button class="back" data-a="go" data-v="today">→ חזרה</bu
 <button class="btn" data-a="imp">שחזור (מחליף את הנתונים הנוכחיים)</button>
 </fieldset>`;
 
-function live(){const el=$('#live');if(!el)return;const r={};RD.forEach(([k])=>{const i=document.querySelector(`[name=r_${k}]`);r[k]=i?i.value.trim():''});const c=chips(r);el.innerHTML=c?'<span>הבדיקה עכשיו:</span>'+c:'<span>התוצאות שתרשום יופיעו כאן, צמוד לחומרים</span>'}
+function live(){const el=$('#live');if(!el)return;const r={};RD.forEach(([k])=>{const i=document.querySelector(`[name=r_${k}]`);r[k]=i?i.value.trim():''});const c=chips(r);el.innerHTML='<b class="lt">פקודות שינוי לאיזון</b>'+(c?'<span class="lc">'+c+'</span>':'')}
 function render(){if(['client','visit','tclient'].includes(S.v)&&!cl(S.cid))S.v=S.v=='client'?'clients':'treat';
  const tab={client:'clients',cform:'clients',tclient:'treat',visit:S.back=='today'?'today':'treat',settings:''}[S.v]??S.v;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==tab));
