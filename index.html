@@ -114,13 +114,13 @@ fieldset{border:0;border-top:1.5px solid var(--line);margin:18px 0 0;padding:10p
 .seg input:focus-visible+span{outline:3px solid var(--aqua)}
 .rd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ri{margin:0!important}.ri>span{color:var(--ink);font-weight:500}.ri small{font-weight:400;color:var(--mut)}
-.live{position:sticky;top:0;z-index:2;background:var(--bg);margin:12px 0 8px;padding:8px 0;border-bottom:1.5px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
-.live .chip{background:var(--card)}.live .lt{color:var(--ink);font-size:16px;width:100%}.live .lc{display:flex;flex-wrap:wrap;gap:6px}
+.live{position:sticky;top:0;z-index:2;background:var(--bg);margin:16px 0 8px;padding:10px 0 8px;border-top:1.5px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mut)}
+.live .chip{background:var(--card)}.live .lt{color:var(--ink);font-size:17px;font-weight:700;width:100%;margin-bottom:2px}.live .lc{display:flex;flex-wrap:wrap;gap:6px}
 .bg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .bc{background:var(--card);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.bc>span{font-weight:500;font-size:15px}.bc small{color:var(--mut);font-weight:400}
 .bc .stp{justify-content:space-between}.bc .stp button{background:var(--bg)}
 input.bad{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 25%,transparent)}
-.ecc{grid-column:span 1}.ecc>input{min-height:44px;background:var(--bg)}.seg.sm span{padding:6px 10px;font-size:14px}.seg.sm{background:var(--bg)}.seg.sm label{flex:1;text-align:center}.seg.sm label:last-child input:checked+span{background:var(--aqua)}
+.ecc{grid-column:span 1}.ecc>input{min-height:44px;background:var(--bg)}.seg.sm span{padding:6px 10px;font-size:14px}.seg.sm{background:var(--bg)}.seg.sm label{flex:1;text-align:center}.seg.xs span{padding:4px 6px;font-size:13px}.ri .seg{margin:4px 0}.seg.sm label:last-child input:checked+span{background:var(--aqua)}
 .pv{display:block;margin-top:3px;font-size:13px;color:var(--aqua)!important}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .st small{color:var(--mut)}
@@ -200,7 +200,7 @@ const waNum=p=>{const d=normPh(p);return d&&phoneOk(d)?'972'+d.slice(1):''};
 const supName=k=>{const s=SUP.find(x=>x[0]==k);return s?s[1]+(s[2]?' '+s[2]:''):k};
 const balName=k=>(BAL.find(x=>x[0]==k)||[,k])[1];
 const balQty=(k,n)=>k=='anti'?fn(n*100)+' גרם':k=='salt'?'×'+fn(n):k=='tab'||k=='brom'?fn(n)+' יח׳':k=='php'?fn(n)+' ק״ג':fn(n)+' ליטר';
-const chips=r=>RD.filter(x=>r&&has(r[x[0]])).map(x=>`<span class="chip"><b>${x[3]||x[1]}</b> ${esc(r[x[0]])}${x[0]=='temp'?'°':x[0]=='ecTo'?esc(r.ecU||''):''}</span>`).join('');
+const chips=r=>RD.filter(x=>r&&has(r[x[0]])).map(x=>`<span class="chip"><b>${x[3]||x[1]}</b> ${esc(r[x[0]])}${x[0]=='temp'?'°':(x[0]=='ecTo'||x[0]=='ec')?esc(r.ecU||''):''}</span>`).join('');
 const supList=sup=>Object.entries(sup||{}).filter(e=>e[1]>0).map(([k,n])=>supName(k)+' ×'+n).join(', ');
 const balList=bal=>Object.entries(bal||{}).filter(e=>e[1]>0).map(([k,n])=>balName(k)+' '+balQty(k,n)).join(', ');
 const tot=(vs,f)=>{const t={};vs.forEach(v=>Object.entries(v[f]||{}).forEach(([k,n])=>{if(n>0)t[k]=(t[k]||0)+n}));return t};
@@ -326,7 +326,7 @@ V.visit=()=>{const c=cl(S.cid);if(!c)return '';const v=S.vid?D.visits.find(x=>x.
 ${p?`<div class="prev"><div class="ch"><b>ביקור קודם · ${fd(p.date)}</b><span class="ago">${ago(p.date)}</span></div><div class="chips">${chips(p.r)}</div>
 ${balList(p.bal)?`<div class="sub"><b>הוסף לאיזון:</b> ${esc(balList(p.bal))}</div>`:''}${p.notes?`<div class="sub"><b>הערה:</b> ${esc(p.notes)}</div>`:''}</div>`:'<p class="note">זה הטיפול הראשון אצל הלקוח הזה.</p>'}
 <form id="vf" class="form"><label>תאריך<input type="date" name="date" value="${date}"></label>
-<fieldset><legend>בדיקת מים ואיזון</legend><div class="rd">${RD.filter(x=>x[0]!='ecTo').map(([k,l,u])=>{const pct=c.saltUnit=='pct';if(k=='ecTo'){l='ערך חדש שהוזן';u=pct?'0–100 %':'300–900'}
+<fieldset><legend>בדיקת מים ואיזון</legend><div class="rd">${RD.filter(x=>x[0]!='ecTo').map(([k,l,u])=>{const pct=c.saltUnit=='pct';if(k=='ec')return `<div class="ri"><span>מוליכות / מלח</span><div class="seg sm xs"><label><input type="radio" name="ecu2" value="ec" ${pct?'':'checked'}><span>מוליכות</span></label><label><input type="radio" name="ecu2" value="pct" ${pct?'checked':''}><span>%</span></label></div><input name="r_ec" id="ecM" inputmode="numeric" ${pct?'':'maxlength="3"'} data-rng="${pct?'0-100':'300-900'}" value="${esc(r.ec??'')}" placeholder="${pct?'0–100 %':'300–900'}" aria-label="מוליכות שנמדדה"><small class="pv">${pv('ec')}</small></div>`;if(k=='ecTo'){l='ערך חדש שהוזן';u=pct?'0–100 %':'300–900'}
  return `<label class="ri"><span>${l}${k=='cya'?' <small>רבעונית</small>':k=='ecTo'?` <small>${pct?'באחוזים':'מוליכות'}</small>`:''}</span><input name="r_${k}" inputmode="${k=='ec'||k=='ecTo'?'numeric':'decimal'}" ${k=='ec'||k=='ecTo'&&!pct?'maxlength="3"':''} data-rng="${k=='ec'?'300-900':k=='ecTo'?(pct?'0-100':'300-900'):''}" value="${esc(r[k]??'')}" placeholder="${u}"><small class="pv">${pv(k)}</small></label>`}).join('')}</div>
 <div class="live" id="live" aria-live="polite"></div>
 <div class="bg">${BAL.map(b=>`<div class="bc"><span>${b[1]} <small>${b[2]}</small></span><div class="stp"><button type="button" data-a="dec" data-o="b_${b[0]}" data-s="0.5" aria-label="פחות">−</button><output id="b_${b[0]}" class="${bal[b[0]]?'on':''}">${fn(bal[b[0]]||0)}</output><button type="button" data-a="inc" data-o="b_${b[0]}" data-s="0.5" aria-label="עוד">+</button></div></div>`).join('')}${(()=>{const pct=c.saltUnit=='pct';return `<div class="bc ecc"><span>ערך חדש שהוזן <small>מכשיר המלח</small></span>
@@ -399,7 +399,7 @@ V.settings=()=>`<button class="back" data-a="go" data-v="today">→ חזרה</bu
 <button class="btn" data-a="imp">שחזור (מחליף את הנתונים הנוכחיים)</button>
 </fieldset>`;
 
-function live(){const el=$('#live');if(!el)return;const r={};RD.forEach(([k])=>{const i=document.querySelector(`[name=r_${k}]`);r[k]=i?i.value.trim():''});const c=chips(r);el.innerHTML='<b class="lt">פקודות שינוי לאיזון</b>'+(c?'<span class="lc">'+c+'</span>':'')}
+function live(){const el=$('#live');if(!el)return;const r={};RD.forEach(([k])=>{const i=document.querySelector(`[name=r_${k}]`);r[k]=i?i.value.trim():''});const u=document.querySelector('[name=ecu]:checked');if(u&&u.value=='pct')r.ecU='%';const c=chips(r);el.innerHTML='<b class="lt">פקודות שינוי לאיזון</b>'+(c?'<span class="lc">'+c+'</span>':'')}
 function render(){if(['client','visit','tclient'].includes(S.v)&&!cl(S.cid))S.v=S.v=='client'?'clients':'treat';
  const tab={client:'clients',cform:'clients',tclient:'treat',visit:S.back=='today'?'today':'treat',settings:''}[S.v]??S.v;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==tab));
@@ -409,7 +409,7 @@ function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','cod
  const bad=[['phone','טלפון'],['c2phone','טלפון נוסף']].find(([k])=>!phoneOk(o[k]));if(bad){const e=$('#cferr');e.hidden=false;e.textContent=`מספר ה${bad[1]} לא תקין. נייד צריך 10 ספרות שמתחילות ב־05 (למשל 054-1234567).`;f.elements[bad[0]].focus();return}
  const old=S.cid&&cl(S.cid);if(old){if(old.day!==o.day)o.ord=999;Object.assign(old,o)}else{o.id=uid();o.ord=999;D.clients.push(o);S.cid=o.id}save();toast('הלקוח נשמר');go('client',{cid:S.cid})}
 function vback(){S.back=='today'?go('today',{vid:null}):go('tclient',{vid:null})}
-function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));{const cu=f.elements.ecu?f.elements.ecu.value:'ec',cc=cl(S.cid);if(cc&&(cc.saltUnit||'ec')!=cu)cc.saltUnit=cu;if(r.ecTo)r.ecU=cu=='pct'?'%':''}
+function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));{const cu=f.elements.ecu?f.elements.ecu.value:'ec',cc=cl(S.cid);if(cc&&(cc.saltUnit||'ec')!=cu)cc.saltUnit=cu;if(r.ecTo||r.ec)r.ecU=cu=='pct'?'%':''}
  const sup={},bal={};SUP.forEach(([k])=>{const n=+$('#s_'+k).textContent;if(n)sup[k]=n});BAL.forEach(([k])=>{const n=+$('#b_'+k).textContent;if(n)bal[k]=n});
  const old=S.vid&&D.visits.find(x=>x.id==S.vid);
  const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,notes:g('notes'),billed:old?old.billed:false};
@@ -454,7 +454,7 @@ app.addEventListener('click',e=>{const lk=e.target.closest('a');if(lk){if(lk.dat
 app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('.li'))e.target.click()});
 app.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id=='cf')saveClient(e.target);if(id=='vf')saveVisit(e.target);if(id=='sf')saveSettings()});
 app.addEventListener('input',e=>{const rg=e.target.dataset&&e.target.dataset.rng;if(rg){const[lo,hi]=rg.split('-').map(Number),v=e.target.value.trim();e.target.classList.toggle('bad',v!==''&&(isNaN(+v)||+v<lo||+v>hi))}if(e.target.name&&e.target.name.startsWith('r_'))live();if(e.target.id=='q'){S.q=e.target.value;clist()}if(e.target.id=='tq'){S.tq=e.target.value;tlist()}});
-app.addEventListener('change',e=>{if(e.target.name=='ecu'){const p=e.target.value=='pct',i=$('#ecTo');i.placeholder=p?'0–100 %':'300–900';i.dataset.rng=p?'0-100':'300-900';p?i.removeAttribute('maxlength'):i.setAttribute('maxlength','3');i.dispatchEvent(new Event('input',{bubbles:true}))}if(e.target.id=='bmsel'){S.bm=e.target.value;render()}if(e.target.id=='paysel'){const y=e.target.value=='y';document.querySelectorAll('.pm').forEach(x=>x.hidden=y);document.querySelectorAll('.py').forEach(x=>x.hidden=!y)}if(e.target.id=='addc'&&e.target.value){const x=day(dateOf(S.day)),id=e.target.value;x.add=[...(x.add||[]),id];x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}});
+app.addEventListener('change',e=>{if(e.target.name=='ecu'||e.target.name=='ecu2'){const val=e.target.value,p=val=='pct';document.querySelectorAll('[name=ecu],[name=ecu2]').forEach(x=>x.checked=x.value==val);['#ecTo','#ecM'].forEach(sel=>{const i=$(sel);if(!i)return;i.placeholder=p?'0–100 %':'300–900';i.dataset.rng=p?'0-100':'300-900';p?i.removeAttribute('maxlength'):i.setAttribute('maxlength','3');i.dispatchEvent(new Event('input',{bubbles:true}))})}if(e.target.id=='bmsel'){S.bm=e.target.value;render()}if(e.target.id=='paysel'){const y=e.target.value=='y';document.querySelectorAll('.pm').forEach(x=>x.hidden=y);document.querySelectorAll('.py').forEach(x=>x.hidden=!y)}if(e.target.id=='addc'&&e.target.value){const x=day(dateOf(S.day)),id=e.target.value;x.add=[...(x.add||[]),id];x.skip=(x.skip||[]).filter(i=>i!=id);save();render()}});
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#gear').addEventListener('click',()=>go('settings'));
 const lerr=t=>{$('#lerr').textContent=t};
