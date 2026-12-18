@@ -22,8 +22,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071b26);--ink:light-dark(#0c2a3a,#e4f2f6);--mut:light-dark(#557080,#8fb0bf);--card:light-dark(#eef7f9,#0d2836);--line:light-dark(#d3e6ec,#1c3c4c);--deep:#0a4a6e;--aqua:light-dark(#0f9fb6,#3cc9dc);--act:#f2643f;--warn:light-dark(#b54708,#ffb26b);--wa:light-dark(#128c4a,#3ddc84)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-button,input,select,textarea{font:inherit;color:inherit}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,select,textarea{font:inherit;color:inherit}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 h2{font-size:26px;line-height:1.15;margin:8px 0 4px}h3{font-size:18px;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -126,6 +126,10 @@ input.bad{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--
 .rem h3{font-size:17px}.rm{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;cursor:pointer;color:var(--ink);font-size:15px}
 .rm:first-of-type{border-top:0}.rm small{color:var(--mut)}.rm .bx{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--act);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
 .rm.ok .bx{background:var(--wa);border-color:var(--wa)}.rm.ok>span:last-child{text-decoration:line-through;color:var(--mut)}
+.x{border:1.5px solid var(--line);background:var(--bg);color:var(--mut);border-radius:12px;font-size:22px;cursor:pointer;min-height:44px}.x.sm{min-height:0}
+.jr{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 44px;gap:8px;margin:8px 0}.jr .jp{text-align:left}
+.jadd{background:var(--card)}.jadd .jr input{background:var(--bg)}.x.sm{width:32px;height:32px;font-size:18px;vertical-align:middle;margin-inline-start:6px}
+ul.jh li{align-items:center}ul.jh small{color:var(--mut)}
 .pv{display:block;margin-top:3px;font-size:13px;color:var(--aqua)!important}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .st small{color:var(--mut)}
@@ -172,7 +176,7 @@ const FIREBASE_CONFIG={
 </script>
 <script>
 {
-const APP_V='2026-12-15c';const K='pools.v1';
+const APP_V='2026-12-18a';const K='pools.v1';
 const notesOf=v=>Array.isArray(v&&v.nl)?v.nl:(v&&v.notes?[v.notes]:[]);
 const SUP=[['tab3','טבליות כלור','3 ק״ג',1],['tab15','טבליות כלור','15 ק״ג',1],['salt','שק מלח','',1],['lc10','כלור נוזלי','10 ליטר',1],['lc25','כלור נוזלי','25 ליטר',1],['ac10','חומצת מלח','10 ליטר',1],['ac25','חומצת מלח','25 ליטר',1],['brom','טבליות ברום','',0],['anti','אנטי כלור','',0],['php','PH+','',0]];
 const BAL=[['lc','כלור נוזלי','ליטר','ליטר'],['ac','חומצת מלח','ליטר','ליטר'],['salt','שק מלח','שקים','שק'],['tab','טבליות כלור','יחידות','יחידה'],['php','PH+','ק״ג','ק״ג'],['anti','אנטי כלור','מאות גרם','100 גרם'],['brom','טבליות ברום','יחידות','יחידה']];
@@ -180,7 +184,7 @@ const RD=[['cl','כלור','ppm'],['ph','PH',''],['salt','מלח','ppm'],['temp'
 const MN=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],WL=['א','ב','ג','ד','ה','ו','ש'];
 const MSG={in:'נכנס 🙏',out:'יצאתי, תודה 🙏{אספקה}'};const OLD_IN='שלום {שם}, הגעתי לטיפול בבריכה.';
-const CONF=['cancel','delc','delv','imp'];
+const CONF=['cancel','delc','delv','imp','delj'];
 const $=s=>document.querySelector(s);const app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -216,7 +220,12 @@ const mShift=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+k,1);return d.
 function mbill(c,m){const vs=D.visits.filter(v=>v.cid==c.id&&v.date.slice(0,7)==m),ts=tot(vs,'sup'),L=[];
  if(c.pay!='y')L.push({n:'אחזקה חודשית',sum:num(c.mprice)});
  SUP.forEach(([k])=>{if(ts[k]){const p=price('sup',k);L.push({n:supName(k)+' ×'+ts[k],sum:p==null?null:p*ts[k]})}});
+ jobsOf(c.id).filter(j=>j.date.slice(0,7)==m).sort((a,b)=>a.date.localeCompare(b.date)).forEach(j=>L.push({n:(j.t||'עבודה נוספת')+' ('+fd(j.date)+')',sum:num(j.p)}));
  return{L,total:L.reduce((a,l)=>a+(l.sum||0),0),miss:L.some(l=>l.sum==null)}}
+function jobsOf(cid){const L=[];D.visits.filter(v=>v.cid==cid).forEach(v=>(v.jobs||[]).forEach((j,i)=>L.push({...j,date:v.date,vid:v.id,k:v.id+'_'+i})));
+ D.jobs.filter(j=>j.cid==cid).forEach(j=>L.push({...j,k:j.id}));return L}
+const jrow=(j={})=>`<div class="jr"><input class="jt" value="${esc(j.t||'')}" placeholder="סוג העבודה" aria-label="סוג העבודה"><input class="jp" inputmode="decimal" value="${esc(j.p??'')}" placeholder="₪" aria-label="מחיר"><button type="button" class="x" data-a="rmj" aria-label="מחיקת עבודה">×</button></div>`;
+const readJobs=root=>[...root.querySelectorAll('.jr')].map(r=>({t:r.querySelector('.jt').value.trim(),p:r.querySelector('.jp').value.trim().replace(',','.')})).filter(j=>j.t||j.p);
 const bst=(m,cid)=>((D.bills||{})[m]||{})[cid]||{};
 function annual(c){if(c.pay!='y'||!c.ydate)return null;const[,mm,dd]=c.ydate.split('-');let y=new Date().getFullYear(),due=y+'-'+mm+'-'+dd;
  if(days(due)>60){y++;due=y+'-'+mm+'-'+dd}return{due,y,left:-days(due),paid:String(c.yPaid)==String(y)}}
@@ -234,28 +243,29 @@ visits:[
 {id:'v2',cid:'a',date:d(7),pool:ok,room:{ok:false,note:'טפטוף קטן במסנן'},r:{cl:'1.8',ph:'7.5',salt:'3300',temp:'26',cya:''},bal:{salt:1},sup:{salt:2},notes:'',billed:false},
 {id:'v3',cid:'b',date:d(7),pool:{ok:false,note:'אצות בפינה'},room:ok,r:{cl:'0.5',ph:'7.6',salt:'',temp:'25',cya:''},bal:{lc:2.5},sup:{lc25:1,tab15:1},notes:'לבדוק שוב את הפינה',billed:false}]}}
 
-let D;const fresh=()=>({ver:2,clients:[],visits:[],days:{},bills:{},prices:{sup:{},bal:{}},msg:{...MSG}});D=fresh();
+let D;const fresh=()=>({ver:2,clients:[],visits:[],jobs:[],days:{},bills:{},prices:{sup:{},bal:{}},msg:{...MSG}});D=fresh();
 let db=null,auth=null,last={},unsub=[],pend=false;
 const sj=o=>Array.isArray(o)?'['+o.map(sj).join(',')+']':o&&typeof o=='object'?'{'+Object.keys(o).sort().filter(k=>o[k]!==undefined).map(k=>JSON.stringify(k)+':'+sj(o[k])).join(',')+'}':JSON.stringify(o??null);
-function docsOf(){const m={};D.clients.forEach(c=>m['clients/'+c.id]=c);D.visits.forEach(v=>m['visits/'+v.id]=v);Object.entries(D.days).forEach(([k,v])=>m['days/'+k]=v);Object.entries(D.bills||{}).forEach(([k,v])=>m['bills/'+k]=v);m['meta/settings']={prices:D.prices,msg:D.msg};return m}
+function docsOf(){const m={};D.clients.forEach(c=>m['clients/'+c.id]=c);D.visits.forEach(v=>m['visits/'+v.id]=v);(D.jobs||[]).forEach(j=>m['jobs/'+j.id]=j);Object.entries(D.days).forEach(([k,v])=>m['days/'+k]=v);Object.entries(D.bills||{}).forEach(([k,v])=>m['bills/'+k]=v);m['meta/settings']={prices:D.prices,msg:D.msg};return m}
 function save(){if(!db||!auth.currentUser)return;const cur=docsOf(),ops=[];
  for(const p in cur){const j=sj(cur[p]);if(j!==last[p]){ops.push(['set',p,JSON.parse(j)]);last[p]=j}}
  for(const p in last)if(!(p in cur)){ops.push(['del',p]);delete last[p]}
  for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([t,p,d])=>{const r=db.doc('pool/data/'+p);t=='set'?b.set(r,d):b.delete(r)});b.commit().catch(e=>{console.error(e);toast(e.code=='permission-denied'?'אין הרשאה לשמור':'שגיאה בשמירה לענן')})}}
 function soon(){if(['visit','cform','settings'].includes(S.v))pend=true;else render()}
-function listen(){let first=0;const done=()=>{if(++first==5)render()};
+function listen(){let first=0;const done=()=>{if(++first==6)render()};
  const col=(name,apply)=>{let init=true;unsub.push(db.collection('pool/data/'+name).onSnapshot(snap=>{
   snap.docChanges().forEach(ch=>{const p=name+'/'+ch.doc.id;if(ch.type=='removed'){apply(ch.doc.id,null);delete last[p]}else{const d=ch.doc.data();apply(ch.doc.id,d);last[p]=sj(name=='meta'?{prices:D.prices,msg:D.msg}:d)}});
   if(init){init=false;done()}else if(!snap.metadata.hasPendingWrites)soon()},err=>{console.error(err);if(err.code=='permission-denied'){auth.signOut();lerr('לחשבון הזה אין הרשאה ליומן.')}else toast('בעיה בחיבור לענן')}))};
  const upsert=arr=>(id,d)=>{const i=D[arr].findIndex(x=>x.id==id);if(!d){if(i>-1)D[arr].splice(i,1);return}d.id=id;if(i>-1)D[arr][i]=d;else D[arr].push(d)};
- col('clients',upsert('clients'));col('visits',upsert('visits'));
+ col('clients',upsert('clients'));D.jobs=D.jobs||[];col('jobs',upsert('jobs'));col('visits',upsert('visits'));
  col('days',(id,d)=>{if(d)D.days[id]=d;else delete D.days[id]});
  col('bills',(id,d)=>{D.bills=D.bills||{};if(d)D.bills[id]=d;else delete D.bills[id]});
  col('meta',(id,d)=>{if(id=='settings'&&d){D.prices={sup:{},bal:{},...(d.prices||{})};D.msg={...MSG,...(d.msg||{})}}})}
 let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
 
 let S={bm:new Date().getDate()<=10?mShift(mKey(today()),-1):mKey(today()),v:'today',day:new Date().getDay()==6?'w':new Date().getDay(),q:'',tq:'',cid:null,vid:null,vdate:null,back:'treat'};
-function go(v,p={}){S={...S,v,...p};pend=false;render();scrollTo(0,0)}
+function go(v,p={},nopush){S={...S,v,...p};pend=false;if(nopush!==true)try{const st={s:{v:S.v,cid:S.cid,vid:S.vid,vdate:S.vdate,back:S.back,day:S.day,bm:S.bm}};if(nopush==='r')history.replaceState(st,'');else{history.pushState(st,'');depth++}}catch(e){}render();scrollTo(0,0)}
+addEventListener('popstate',e=>{if(depth>0)depth--;if(!auth||!auth.currentUser)return;const st=e.state&&e.state.s;go(st?st.v:'today',st||{},true)});
 const V={};
 const sampleNote=()=>'';
 
@@ -315,7 +325,7 @@ const vcard=(v,click)=>{const p=v.pool||{ok:true},m=v.room||{ok:true},st=((D.day
 ${!p.ok||!m.ok?`<div class="iss">${!p.ok?'בריכה: '+esc(p.note||'יש בעיה')+' ':''}${!m.ok?'חדר מכונות: '+esc(m.note||'יש בעיה'):''}</div>`:''}
 ${balList(v.bal)?`<div class="sub"><b>לאיזון:</b> ${esc(balList(v.bal))}</div>`:''}
 ${supList(v.sup)?`<div class="sub"><b>סופק:</b> ${esc(supList(v.sup))}</div>`:''}
-${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</article>`};
+${(v.jobs||[]).length?`<div class="sub"><b>עבודות:</b> ${v.jobs.map(j=>esc(j.t)+(num(j.p)!=null?' ('+money(num(j.p))+')':'')).join(', ')}</div>`:''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</article>`};
 V.treat=()=>`<h2>טיפולים</h2><div class="row"><input id="tq" type="search" placeholder="חיפוש לקוח" value="${esc(S.tq)}"></div><div id="list"></div>`;
 function tlist(){const q=S.tq.trim();const cs=D.clients.filter(c=>!q||(c.name+' '+(c.addr||'')).includes(q)).sort(byName);
  $('#list').innerHTML=cs.length?cs.map(c=>{const l=visitsOf(c.id)[0];return `<div class="li" data-a="tcl" data-id="${esc(c.id)}" role="button" tabindex="0"><div><h3>${esc(c.name)}</h3><div class="sub">${l?'טיפול אחרון '+fd(l.date)+' · '+ago(l.date):'אין טיפולים עדיין'}</div></div><span class="chev">‹</span></div>`}).join(''):`<p class="empty">${q?'לא נמצא לקוח':'עוד אין לקוחות. מוסיפים בלשונית לקוחות.'}</p>`}
@@ -347,6 +357,7 @@ ${balList(p.bal)?`<div class="sub"><b>הוסף לאיזון:</b> ${esc(balList(p
 <fieldset><legend>בדיקה ויזואלית</legend>${chk('pool','בריכה',v?.pool)}${chk('room','חדר מכונות',v?.room)}</fieldset>
 <fieldset><legend>אספקת חומרים ללקוח</legend><p class="hint">נכנס לגבייה ולהודעת היציאה</p>${SUP.filter(s=>s[3]).map(s=>step('s_'+s[0],s[1],s[2],sup[s[0]],1)).join('')}
 <details ${rare.some(s=>sup[s[0]])?'open':''}><summary>חומרים פחות נפוצים</summary>${rare.map(s=>step('s_'+s[0],s[1],s[2],sup[s[0]],1)).join('')}</details></fieldset>
+<fieldset><legend>עבודות נוספות</legend><p class="hint">נכנס לבקשת התשלום של החודש</p><div class="jl" id="vjl">${(v?.jobs?.length?v.jobs:[{}]).map(jrow).join('')}</div><button type="button" class="btn" data-a="addj" data-o="vjl">+ עוד עבודה</button></fieldset>
 <fieldset><legend>הערות</legend><p class="hint">כל הערה בשורה נפרדת. בטיפול הבא אצל הלקוח הן יופיעו בבוקר בדף "היום"</p><div id="nl">${(notesOf(v).length?notesOf(v):['']).map(nrow).join('')}</div><button type="button" class="btn" data-a="addn">+ עוד הערה</button></fieldset>
 <button class="btn pri big">שמירת טיפול</button>${v?`<button type="button" class="btn del" data-a="delv" data-id="${esc(v.id)}">מחיקת הטיפול</button>`:''}</form>`};
 
@@ -359,6 +370,9 @@ V.client=()=>{const c=cl(S.cid);if(!c)return '';const vs=visitsOf(c.id);const ro
 <section class="hero"><h2>${esc(c.name)}</h2><p>${esc(c.addr)}</p><div class="acts">
 ${c.addr?`<a class="btn" href="${esc(waze(c.addr))}" target="_blank" rel="noopener">ניווט בוויז</a>`:''}${c.phone?`<a class="btn" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}<button class="btn" data-a="editc" data-id="${esc(c.id)}">עריכה</button></div></section>
 <dl class="info">${row('איש קשר נוסף',[c.c2name,c.c2phone].filter(Boolean).join(' · '))}${row('קוד כניסה',c.code)}${row('יום קבוע',has(c.day)?WD[c.day]:'')}${row('גודל בריכה',c.size)}${row('סוג מערכת',c.sys)}${row('משאבה',c.pump)}${row('פילטר',c.filter)}${row('מערכת חיטוי',c.sani)}${row('מערכת חימום',c.heat)}${row('כיוון מכשיר המלח',c.saltUnit=='pct'?'באחוזים':'מוליכות חשמלית')}${row('תשלום',c.pay=='y'?['שנתי',num(c.yprice)!=null?money(num(c.yprice)):'',c.ydate?'בתאריך '+fd(c.ydate).split('.').slice(0,2).join('.'):''].filter(Boolean).join(' · '):['חודשי',num(c.mprice)!=null?money(num(c.mprice)):'אין מחיר'].join(' · '))}${row('בקשת תשלום',c.sendAt=='start'?'בתחילת החודש הבא':'בסוף החודש')}${row('הערות',c.notes)}</dl>${!phoneOk(c.phone)?'<p class="warn">מספר הטלפון לא תקין, ולכן הודעות וואטסאפ לא יישלחו. לוחצים "עריכה" ומתקנים.</p>':''}
+<h3 class="h">עבודות נוספות</h3>
+<div class="card jadd"><div class="jl" id="cjl">${jrow()}</div><div class="acts"><input type="date" id="jdate" value="${today()}" aria-label="תאריך העבודה" style="width:auto"><button class="btn" data-a="addj" data-o="cjl">+ עוד שורה</button><button class="btn pri" data-a="savej" data-id="${esc(c.id)}">הוספה</button></div></div>
+${(()=>{const J=jobsOf(c.id).sort((a,b)=>b.date.localeCompare(a.date));return J.length?`<ul class="tot jh">${J.map(j=>`<li><span>${fd(j.date)} · ${esc(j.t||'עבודה נוספת')}${j.vid?' <small>(בטיפול)</small>':''}</span><span>${num(j.p)!=null?money(num(j.p)):'<span class="miss">אין מחיר</span>'}${j.vid?'':` <button class="x sm" data-a="delj" data-id="${esc(j.id)}" aria-label="מחיקת העבודה">×</button>`}</span></li>`).join('')}</ul>`:'<p class="sub">עוד אין עבודות נוספות</p>'})()}
 <h3 class="h">היסטוריית טיפולים (${vs.length})</h3>${vs.map(v=>vcard(v)).join('')||'<p class="empty">עוד אין טיפולים</p>'}`};
 V.cform=()=>{const c=S.cid?cl(S.cid)||{}:{};const f=(k,l,t='text',x='')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]||'')}" ${x}></label>`;
  return `<button class="back" data-a="${S.cid?'open':'go'}" data-id="${esc(S.cid||'')}" data-v="clients">→ חזרה</button><h2>${S.cid?'עריכת לקוח':'לקוח חדש'}</h2>
@@ -419,12 +433,13 @@ function render(){if(['client','visit','tclient'].includes(S.v)&&!cl(S.cid))S.v=
 
 function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','code','day','size','sys','pump','filter','sani','heat','notes','saltUnit','pay','mprice','yprice','ydate','sendAt'].forEach(k=>o[k]=f.elements[k].value.trim());if(!o.name)return;
  const bad=[['phone','טלפון'],['c2phone','טלפון נוסף']].find(([k])=>!phoneOk(o[k]));if(bad){const e=$('#cferr');e.hidden=false;e.textContent=`מספר ה${bad[1]} לא תקין. נייד צריך 10 ספרות שמתחילות ב־05 (למשל 054-1234567).`;f.elements[bad[0]].focus();return}
- const old=S.cid&&cl(S.cid);if(old){if(old.day!==o.day)o.ord=999;Object.assign(old,o)}else{o.id=uid();o.ord=999;D.clients.push(o);S.cid=o.id}save();toast('הלקוח נשמר');go('client',{cid:S.cid})}
-function vback(){S.back=='today'?go('today',{vid:null}):go('tclient',{vid:null})}
+ const old=S.cid&&cl(S.cid);if(old){if(old.day!==o.day)o.ord=999;Object.assign(old,o)}else{o.id=uid();o.ord=999;D.clients.push(o);S.cid=o.id}save();toast('הלקוח נשמר');if(old&&hback())return;go('client',{cid:S.cid},'r')}
+let depth=0;const hback=()=>{if(depth>0){history.back();return true}return false};
+function vback(){if(hback())return;S.back=='today'?go('today',{vid:null},'r'):go('tclient',{vid:null},'r')}
 function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));{const cu=f.elements.ecu?f.elements.ecu.value:'ec',cc=cl(S.cid);if(cc&&(cc.saltUnit||'ec')!=cu)cc.saltUnit=cu;if(r.ecTo||r.ec)r.ecU=cu=='pct'?'%':''}
  const sup={},bal={};SUP.forEach(([k])=>{const n=+$('#s_'+k).textContent;if(n)sup[k]=n});BAL.forEach(([k])=>{const n=+$('#b_'+k).textContent;if(n)bal[k]=n});
  const old=S.vid&&D.visits.find(x=>x.id==S.vid);
- const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,nl:[...f.querySelectorAll('.ni')].map(i=>i.value.trim()).filter(Boolean),notes:'',billed:old?old.billed:false};
+ const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,jobs:readJobs($('#vjl')),nl:[...f.querySelectorAll('.ni')].map(i=>i.value.trim()).filter(Boolean),notes:'',billed:old?old.billed:false};
  if(old&&(supList(old.sup)!=supList(sup)||balList(old.bal)!=balList(bal)))v.billed=false;
  v.notes=v.nl.join(' · ');if(old)Object.assign(old,v);else D.visits.push(v);save();toast('הטיפול נשמר');vback()}
 function saveSettings(){SUP.forEach(([k])=>D.prices.sup[k]=$('#p_sup_'+k).value.trim().replace(',','.'));
@@ -446,6 +461,10 @@ else if(a=='tcl')go('tclient',{cid:id});
 else if(a=='visit')go('visit',{cid:id,vid:null,vdate:null,back:'treat'});
 else if(a=='editv'){const v=D.visits.find(x=>x.id==id);if(v)go('visit',{cid:v.cid,vid:v.id,back:'treat'})}
 else if(a=='vback')vback();
+else if(a=='addj'){const l=$('#'+b.dataset.o);l.insertAdjacentHTML('beforeend',jrow());l.querySelector('.jr:last-child .jt').focus()}
+else if(a=='rmj'){const l=b.closest('.jl');if(l.querySelectorAll('.jr').length>1)b.closest('.jr').remove();else b.closest('.jr').querySelectorAll('input').forEach(i=>i.value='')}
+else if(a=='savej'){const J=readJobs($('#cjl')).filter(j=>j.t);if(!J.length){toast('כתוב קודם את סוג העבודה');return}const dt=$('#jdate').value||today();J.forEach(j=>D.jobs.push({id:uid(),cid:id,date:dt,t:j.t,p:j.p}));save();toast(J.length>1?'העבודות נוספו':'העבודה נוספה');render()}
+else if(a=='delj'){D.jobs=D.jobs.filter(j=>j.id!=id);save();toast('העבודה נמחקה');render()}
 else if(a=='addn'){$('#nl').insertAdjacentHTML('beforeend',nrow(''));$('#nl .nr:last-child input').focus()}
 else if(a=='rmn'){const rows=document.querySelectorAll('#nl .nr');if(rows.length>1)b.closest('.nr').remove();else b.closest('.nr').querySelector('input').value=''}
 else if(a=='nd'){const x=day(d);x.nd={...(x.nd||{}),[id]:!(x.nd||{})[id]};save();render()}
@@ -453,7 +472,7 @@ else if(a=='open')go('client',{cid:id});
 else if(a=='newc')go('cform',{cid:null});
 else if(a=='editc')go('cform',{cid:id});
 else if(a=='inc'||a=='dec'){const o=$('#'+b.dataset.o);const n=Math.max(0,+o.textContent+(a=='inc'?1:-1)*+b.dataset.s);o.textContent=fn(n);o.classList.toggle('on',n>0)}
-else if(a=='delc'){D.clients=D.clients.filter(c=>c.id!=id);D.visits=D.visits.filter(v=>v.cid!=id);save();toast('הלקוח נמחק');go('clients')}
+else if(a=='delc'){D.clients=D.clients.filter(c=>c.id!=id);D.visits=D.visits.filter(v=>v.cid!=id);D.jobs=D.jobs.filter(j=>j.cid!=id);save();toast('הלקוח נמחק');go('clients')}
 else if(a=='delv'){D.visits=D.visits.filter(v=>v.id!=id);save();toast('הטיפול נמחק');vback()}
 else if(a=='bsend'){const m=b.dataset.m;D.bills=D.bills||{};D.bills[m]={...(D.bills[m]||{}),[id]:{...bst(m,id),sent:today()}};save();if(b.tagName!='A')toast('מספר הטלפון של הלקוח לא תקין, מתקנים בכרטיס הלקוח');setTimeout(render,400)}
 else if(a=='bpaid'){const m=b.dataset.m,st=bst(m,id);D.bills=D.bills||{};D.bills[m]={...(D.bills[m]||{}),[id]:{...st,paid:!st.paid}};save();render()}
@@ -486,7 +505,7 @@ else{firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.fi
   if(m&&m[1]!==APP_V){if(['visit','cform','settings'].includes(S.v)){toast('יש גרסה חדשה, תתעדכן כשתסיים');return}location.replace(location.pathname+'?v='+encodeURIComponent(m[1]))}}catch(e){}}
  chkUpd();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')chkUpd()});
  auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];last={};D=fresh();
-  if(u){S={...S,v:'today',cid:null,vid:null};shell(true);app.innerHTML='<p class="empty">טוען את היומן…</p>';listen()}else{shell(false);$('#lp').value=''}})}
+  if(u){S={...S,v:'today',cid:null,vid:null};depth=0;try{history.replaceState({s:{v:'today'}},'')}catch(e){}shell(true);app.innerHTML='<p class="empty">טוען את היומן…</p>';listen()}else{shell(false);$('#lp').value=''}})}
 }
 </script>
 </body>
