@@ -130,6 +130,12 @@ input.bad{border-color:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--
 .jr{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 44px;gap:8px;margin:8px 0}.jr .jp{text-align:left}
 .jadd{background:var(--card)}.jadd .jr input{background:var(--bg)}.x.sm{width:32px;height:32px;font-size:18px;vertical-align:middle;margin-inline-start:6px}
 ul.jh li{align-items:center}ul.jh small{color:var(--mut)}
+.ptabs{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}.pt{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:500;cursor:pointer;white-space:nowrap}
+.pt.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.ph{font-size:20px;margin:0 0 6px}.lt2{font-size:17px;font-weight:700;margin:16px 0 8px;padding-top:10px;border-top:1.5px solid var(--line)}
+.exv{font-size:14px;margin-top:6px;color:var(--mut)}.exv b{color:var(--ink);font-weight:500}
+.exck{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.ck{display:flex!important;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;min-height:46px;margin:0!important;color:var(--ink)!important;cursor:pointer}
+.ck input{width:20px;height:20px;min-height:0;accent-color:var(--aqua)}
 .pv{display:block;margin-top:3px;font-size:13px;color:var(--aqua)!important}
 .st{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .st small{color:var(--mut)}
@@ -176,7 +182,9 @@ const FIREBASE_CONFIG={
 </script>
 <script>
 {
-const APP_V='2026-12-18a';const K='pools.v1';
+const APP_V='2026-12-18b';const K='pools.v1';
+const EX=[['jac','ג׳קוזי',[['cl','כלור','ppm'],['ph','PH',''],['temp','טמפ׳','°C']],['lc','tab','brom','ac','anti','php']],['pond','בריכת נוי',[['cl','כלור','ppm'],['ph','PH','']],['lc','tab','ac','php']]];
+const exOn=c=>EX.filter(e=>c&&c[e[0]]);
 const notesOf=v=>Array.isArray(v&&v.nl)?v.nl:(v&&v.notes?[v.notes]:[]);
 const SUP=[['tab3','טבליות כלור','3 ק״ג',1],['tab15','טבליות כלור','15 ק״ג',1],['salt','שק מלח','',1],['lc10','כלור נוזלי','10 ליטר',1],['lc25','כלור נוזלי','25 ליטר',1],['ac10','חומצת מלח','10 ליטר',1],['ac25','חומצת מלח','25 ליטר',1],['brom','טבליות ברום','',0],['anti','אנטי כלור','',0],['php','PH+','',0]];
 const BAL=[['lc','כלור נוזלי','ליטר','ליטר'],['ac','חומצת מלח','ליטר','ליטר'],['salt','שק מלח','שקים','שק'],['tab','טבליות כלור','יחידות','יחידה'],['php','PH+','ק״ג','ק״ג'],['anti','אנטי כלור','מאות גרם','100 גרם'],['brom','טבליות ברום','יחידות','יחידה']];
@@ -301,7 +309,7 @@ function weekView(){const L=D.clients.map(c=>({c,...wstat(c)}));const G=[['miss'
  <div class="wsum"><div class="ws done"><b>${n('done')}</b>עבר טיפול</div><div class="ws wait"><b>${n('wait')}</b>עוד לא</div><div class="ws miss"><b>${n('miss')}</b>לא בוצע</div></div>
  ${G.filter(([k])=>n(k)).map(([k,t])=>`<h3 class="h">${t} (${n(k)})</h3>${L.filter(x=>x.s==k).sort((a,b)=>(+a.c.day||0)-(+b.c.day||0)||byName(a.c,b.c)).map(x=>`<div class="li wl ${k}" data-a="tcl" data-id="${esc(x.c.id)}" role="button" tabindex="0"><div><h3><i class="dot"></i>${esc(x.c.name)}</h3><div class="sub">${esc(x.t)}</div></div><span class="chev">‹</span></div>`).join('')}`).join('')||'<p class="empty">עוד אין לקוחות.</p>'}`}
 function remind(all,date){const nd=(D.days[date]||{}).nd||{},L=[];
- all.forEach((c,n)=>{const p=D.visits.filter(v=>v.cid==c.id&&v.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];if(p)notesOf(p).forEach((t,j)=>L.push({n,c,t,k:p.id+'_'+j,d:p.date}))});
+ all.forEach((c,n)=>{const p=D.visits.filter(v=>v.cid==c.id&&v.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0];if(p){notesOf(p).forEach((t,j)=>L.push({n,c,t,k:p.id+'_'+j,d:p.date}));EX.forEach(([k,l])=>((p[k]||{}).nl||[]).forEach((t,j)=>L.push({n,c,t:'('+l+') '+t,k:p.id+'_'+k+j,d:p.date})))}});
  if(!L.length)return'';const left=L.filter(x=>!nd[x.k]).length;
  return `<section class="rem"><div class="ch"><h3>לזכור להביא היום</h3><span class="ago">${left?left+' פתוחות':'הכול סודר ✓'}</span></div>${L.map(x=>`<button class="rm ${nd[x.k]?'ok':''}" data-a="nd" data-id="${esc(x.k)}" data-d="${date}" aria-pressed="${!!nd[x.k]}"><span class="bx">${nd[x.k]?'✓':''}</span><span><b>${x.n+1}. ${esc(x.c.name)}:</b> ${esc(x.t)} <small>(מ־${fd(x.d)})</small></span></button>`).join('')}</section>`}
 V.today=()=>{if(S.day==='w')return weekView();const i=S.day,{date,base,add}=route(i),all=[...base,...add],isT=date==today();
@@ -325,7 +333,7 @@ const vcard=(v,click)=>{const p=v.pool||{ok:true},m=v.room||{ok:true},st=((D.day
 ${!p.ok||!m.ok?`<div class="iss">${!p.ok?'בריכה: '+esc(p.note||'יש בעיה')+' ':''}${!m.ok?'חדר מכונות: '+esc(m.note||'יש בעיה'):''}</div>`:''}
 ${balList(v.bal)?`<div class="sub"><b>לאיזון:</b> ${esc(balList(v.bal))}</div>`:''}
 ${supList(v.sup)?`<div class="sub"><b>סופק:</b> ${esc(supList(v.sup))}</div>`:''}
-${(v.jobs||[]).length?`<div class="sub"><b>עבודות:</b> ${v.jobs.map(j=>esc(j.t)+(num(j.p)!=null?' ('+money(num(j.p))+')':'')).join(', ')}</div>`:''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</article>`};
+${EX.filter(e=>v[e[0]]).map(([k,l])=>{const x=v[k];return `<div class="exv"><b>${l}:</b> <span class="chips" style="display:inline-flex;margin:0">${chips(x.r)}</span>${balList(x.bal)?` · הוסף: ${esc(balList(x.bal))}`:''}${(x.nl||[]).length?` · ${esc(x.nl.join(' · '))}`:''}</div>`}).join('')}${(v.jobs||[]).length?`<div class="sub"><b>עבודות:</b> ${v.jobs.map(j=>esc(j.t)+(num(j.p)!=null?' ('+money(num(j.p))+')':'')).join(', ')}</div>`:''}${v.notes?`<div class="sub">${esc(v.notes)}</div>`:''}</article>`};
 V.treat=()=>`<h2>טיפולים</h2><div class="row"><input id="tq" type="search" placeholder="חיפוש לקוח" value="${esc(S.tq)}"></div><div id="list"></div>`;
 function tlist(){const q=S.tq.trim();const cs=D.clients.filter(c=>!q||(c.name+' '+(c.addr||'')).includes(q)).sort(byName);
  $('#list').innerHTML=cs.length?cs.map(c=>{const l=visitsOf(c.id)[0];return `<div class="li" data-a="tcl" data-id="${esc(c.id)}" role="button" tabindex="0"><div><h3>${esc(c.name)}</h3><div class="sub">${l?'טיפול אחרון '+fd(l.date)+' · '+ago(l.date):'אין טיפולים עדיין'}</div></div><span class="chev">‹</span></div>`}).join(''):`<p class="empty">${q?'לא נמצא לקוח':'עוד אין לקוחות. מוסיפים בלשונית לקוחות.'}</p>`}
@@ -337,6 +345,12 @@ V.tclient=()=>{const c=cl(S.cid);if(!c)return '';const vs=visitsOf(c.id);const l
 
 /* ---------- טופס טיפול ---------- */
 const nrow=t=>`<div class="nr"><input class="ni" value="${esc(t)}" placeholder="למשל: להביא כבל מאריך" aria-label="הערה"><button type="button" class="x" data-a="rmn" aria-label="מחיקת הערה">×</button></div>`;
+function bcell(id,b,val){return `<div class="bc"><span>${b[1]} <small>${b[2]}</small></span><div class="stp"><button type="button" data-a="dec" data-o="${id}" data-s="0.5" aria-label="פחות">−</button><output id="${id}" class="${val?'on':''}">${fn(val||0)}</output><button type="button" data-a="inc" data-o="${id}" data-s="0.5" aria-label="עוד">+</button></div></div>`}
+function expanel([k,l,rd,bl],v,p){const x=(v&&v[k])||{},px=p&&p[k],r=x.r||{},bal=x.bal||{},nl=x.nl&&x.nl.length?x.nl:[''];
+ return `<div class="pn" data-p="${k}" hidden><h3 class="ph">${l}</h3>${px&&px.r?`<div class="prev"><b>${l} בביקור הקודם · ${fd(p.date)}</b><div class="chips">${chips(px.r)}</div>${balList(px.bal)?`<div class="sub"><b>הוסף:</b> ${esc(balList(px.bal))}</div>`:''}</div>`:''}
+ <div class="rd">${rd.map(([q,ql,u])=>`<label class="ri"><span>${ql}</span><input name="${k}_r_${q}" inputmode="decimal" value="${esc(r[q]??'')}" placeholder="${u}"><small class="pv">${px&&px.r&&has(px.r[q])?'קודם: '+esc(px.r[q]):'&nbsp;'}</small></label>`).join('')}</div>
+ <h3 class="lt2">פקודות שינוי לאיזון</h3><div class="bg">${bl.map(b=>bcell(k+'_b_'+b,BAL.find(z=>z[0]==b),bal[b])).join('')}</div>
+ <h3 class="lt2">הערות ${l}</h3><div class="jl" id="${k}_nl">${nl.map(nrow).join('')}</div><button type="button" class="btn" data-a="addn" data-o="${k}_nl">+ עוד הערה</button></div>`}
 const chk=(k,l,o)=>{const ok=!o||o.ok;return `<div class="vc"><span>${l}</span><div class="seg"><label><input type="radio" name="${k}" value="1" ${ok?'checked':''}><span>תקין</span></label><label><input type="radio" name="${k}" value="0" ${ok?'':'checked'}><span>יש בעיה</span></label></div><input name="${k}_n" placeholder="הערה" value="${esc(o?.note||'')}"></div>`};
 const step=(id,l,sm,val,s)=>`<div class="st"><span>${l} <small>${sm}</small></span><div class="stp"><button type="button" data-a="dec" data-o="${id}" data-s="${s}" aria-label="פחות">−</button><output id="${id}" class="${val?'on':''}">${fn(val||0)}</output><button type="button" data-a="inc" data-o="${id}" data-s="${s}" aria-label="עוד">+</button></div></div>`;
 V.visit=()=>{const c=cl(S.cid);if(!c)return '';const v=S.vid?D.visits.find(x=>x.id==S.vid):null;const date=v?.date||S.vdate||today();
@@ -348,12 +362,12 @@ V.visit=()=>{const c=cl(S.cid);if(!c)return '';const v=S.vid?D.visits.find(x=>x.
 ${p?`<div class="prev"><div class="ch"><b>ביקור קודם · ${fd(p.date)}</b><span class="ago">${ago(p.date)}</span></div><div class="chips">${chips(p.r)}</div>
 ${balList(p.bal)?`<div class="sub"><b>הוסף לאיזון:</b> ${esc(balList(p.bal))}</div>`:''}${p.notes?`<div class="sub"><b>הערה:</b> ${esc(p.notes)}</div>`:''}</div>`:'<p class="note">זה הטיפול הראשון אצל הלקוח הזה.</p>'}
 <form id="vf" class="form"><label>תאריך<input type="date" name="date" value="${date}"></label>
-<fieldset><legend>בדיקת מים ואיזון</legend><div class="rd">${RD.filter(x=>x[0]!='ecTo').map(([k,l,u])=>{const pct=c.saltUnit=='pct';if(k=='ec')return `<div class="ri"><span>מוליכות / מלח</span><div class="seg sm xs"><label><input type="radio" name="ecu2" value="ec" ${pct?'':'checked'}><span>מוליכות</span></label><label><input type="radio" name="ecu2" value="pct" ${pct?'checked':''}><span>%</span></label></div><input name="r_ec" id="ecM" inputmode="numeric" ${pct?'':'maxlength="3"'} data-rng="${pct?'0-100':'300-900'}" value="${esc(r.ec??'')}" placeholder="${pct?'0–100 %':'300–900'}" aria-label="מוליכות שנמדדה"><small class="pv">${pv('ec')}</small></div>`;if(k=='ecTo'){l='ערך חדש שהוזן';u=pct?'0–100 %':'300–900'}
+<fieldset><legend>בדיקת מים ואיזון</legend>${exOn(c).length?`<div class="ptabs" role="tablist"><button type="button" class="pt on" data-a="ptab" data-id="main">בריכה</button>${exOn(c).map(e=>`<button type="button" class="pt" data-a="ptab" data-id="${e[0]}">${e[1]}</button>`).join('')}</div>`:''}<div class="pn" data-p="main"><div class="rd">${RD.filter(x=>x[0]!='ecTo').map(([k,l,u])=>{const pct=c.saltUnit=='pct';if(k=='ec')return `<div class="ri"><span>מוליכות / מלח</span><div class="seg sm xs"><label><input type="radio" name="ecu2" value="ec" ${pct?'':'checked'}><span>מוליכות</span></label><label><input type="radio" name="ecu2" value="pct" ${pct?'checked':''}><span>%</span></label></div><input name="r_ec" id="ecM" inputmode="numeric" ${pct?'':'maxlength="3"'} data-rng="${pct?'0-100':'300-900'}" value="${esc(r.ec??'')}" placeholder="${pct?'0–100 %':'300–900'}" aria-label="מוליכות שנמדדה"><small class="pv">${pv('ec')}</small></div>`;if(k=='ecTo'){l='ערך חדש שהוזן';u=pct?'0–100 %':'300–900'}
  return `<label class="ri"><span>${l}${k=='cya'?' <small>רבעונית</small>':k=='ecTo'?` <small>${pct?'באחוזים':'מוליכות'}</small>`:''}</span><input name="r_${k}" inputmode="${k=='ec'||k=='ecTo'?'numeric':'decimal'}" ${k=='ec'||k=='ecTo'&&!pct?'maxlength="3"':''} data-rng="${k=='ec'?'300-900':k=='ecTo'?(pct?'0-100':'300-900'):''}" value="${esc(r[k]??'')}" placeholder="${u}"><small class="pv">${pv(k)}</small></label>`}).join('')}</div>
 <div class="live" id="live" aria-live="polite"></div>
 <div class="bg">${BAL.map(b=>`<div class="bc"><span>${b[1]} <small>${b[2]}</small></span><div class="stp"><button type="button" data-a="dec" data-o="b_${b[0]}" data-s="0.5" aria-label="פחות">−</button><output id="b_${b[0]}" class="${bal[b[0]]?'on':''}">${fn(bal[b[0]]||0)}</output><button type="button" data-a="inc" data-o="b_${b[0]}" data-s="0.5" aria-label="עוד">+</button></div></div>`).join('')}${(()=>{const pct=c.saltUnit=='pct';return `<div class="bc ecc"><span>ערך חדש שהוזן <small>מכשיר המלח</small></span>
 <div class="seg sm"><label><input type="radio" name="ecu" value="ec" ${pct?'':'checked'}><span>מוליכות</span></label><label><input type="radio" name="ecu" value="pct" ${pct?'checked':''}><span>אחוזים</span></label></div>
-<input name="r_ecTo" id="ecTo" inputmode="numeric" ${pct?'':'maxlength="3"'} data-rng="${pct?'0-100':'300-900'}" value="${esc(r.ecTo??'')}" placeholder="${pct?'0–100 %':'300–900'}" aria-label="ערך חדש שהוזן"><small class="pv">${pv('ecTo')}</small></div>`})()}</div></fieldset>
+<input name="r_ecTo" id="ecTo" inputmode="numeric" ${pct?'':'maxlength="3"'} data-rng="${pct?'0-100':'300-900'}" value="${esc(r.ecTo??'')}" placeholder="${pct?'0–100 %':'300–900'}" aria-label="ערך חדש שהוזן"><small class="pv">${pv('ecTo')}</small></div>`})()}</div></div>${exOn(c).map(e=>expanel(e,v,p)).join('')}</fieldset>
 <fieldset><legend>בדיקה ויזואלית</legend>${chk('pool','בריכה',v?.pool)}${chk('room','חדר מכונות',v?.room)}</fieldset>
 <fieldset><legend>אספקת חומרים ללקוח</legend><p class="hint">נכנס לגבייה ולהודעת היציאה</p>${SUP.filter(s=>s[3]).map(s=>step('s_'+s[0],s[1],s[2],sup[s[0]],1)).join('')}
 <details ${rare.some(s=>sup[s[0]])?'open':''}><summary>חומרים פחות נפוצים</summary>${rare.map(s=>step('s_'+s[0],s[1],s[2],sup[s[0]],1)).join('')}</details></fieldset>
@@ -369,7 +383,7 @@ V.client=()=>{const c=cl(S.cid);if(!c)return '';const vs=visitsOf(c.id);const ro
  return `<button class="back" data-a="go" data-v="clients">→ כל הלקוחות</button>
 <section class="hero"><h2>${esc(c.name)}</h2><p>${esc(c.addr)}</p><div class="acts">
 ${c.addr?`<a class="btn" href="${esc(waze(c.addr))}" target="_blank" rel="noopener">ניווט בוויז</a>`:''}${c.phone?`<a class="btn" href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:''}<button class="btn" data-a="editc" data-id="${esc(c.id)}">עריכה</button></div></section>
-<dl class="info">${row('איש קשר נוסף',[c.c2name,c.c2phone].filter(Boolean).join(' · '))}${row('קוד כניסה',c.code)}${row('יום קבוע',has(c.day)?WD[c.day]:'')}${row('גודל בריכה',c.size)}${row('סוג מערכת',c.sys)}${row('משאבה',c.pump)}${row('פילטר',c.filter)}${row('מערכת חיטוי',c.sani)}${row('מערכת חימום',c.heat)}${row('כיוון מכשיר המלח',c.saltUnit=='pct'?'באחוזים':'מוליכות חשמלית')}${row('תשלום',c.pay=='y'?['שנתי',num(c.yprice)!=null?money(num(c.yprice)):'',c.ydate?'בתאריך '+fd(c.ydate).split('.').slice(0,2).join('.'):''].filter(Boolean).join(' · '):['חודשי',num(c.mprice)!=null?money(num(c.mprice)):'אין מחיר'].join(' · '))}${row('בקשת תשלום',c.sendAt=='start'?'בתחילת החודש הבא':'בסוף החודש')}${row('הערות',c.notes)}</dl>${!phoneOk(c.phone)?'<p class="warn">מספר הטלפון לא תקין, ולכן הודעות וואטסאפ לא יישלחו. לוחצים "עריכה" ומתקנים.</p>':''}
+<dl class="info">${row('איש קשר נוסף',[c.c2name,c.c2phone].filter(Boolean).join(' · '))}${row('קוד כניסה',c.code)}${row('יום קבוע',has(c.day)?WD[c.day]:'')}${row('גודל בריכה',c.size)}${row('סוג מערכת',c.sys)}${row('משאבה',c.pump)}${row('פילטר',c.filter)}${row('מערכת חיטוי',c.sani)}${row('מערכת חימום',c.heat)}${row('טיפול נוסף',exOn(c).map(e=>e[1]).join(' · '))}${row('כיוון מכשיר המלח',c.saltUnit=='pct'?'באחוזים':'מוליכות חשמלית')}${row('תשלום',c.pay=='y'?['שנתי',num(c.yprice)!=null?money(num(c.yprice)):'',c.ydate?'בתאריך '+fd(c.ydate).split('.').slice(0,2).join('.'):''].filter(Boolean).join(' · '):['חודשי',num(c.mprice)!=null?money(num(c.mprice)):'אין מחיר'].join(' · '))}${row('בקשת תשלום',c.sendAt=='start'?'בתחילת החודש הבא':'בסוף החודש')}${row('הערות',c.notes)}</dl>${!phoneOk(c.phone)?'<p class="warn">מספר הטלפון לא תקין, ולכן הודעות וואטסאפ לא יישלחו. לוחצים "עריכה" ומתקנים.</p>':''}
 <h3 class="h">עבודות נוספות</h3>
 <div class="card jadd"><div class="jl" id="cjl">${jrow()}</div><div class="acts"><input type="date" id="jdate" value="${today()}" aria-label="תאריך העבודה" style="width:auto"><button class="btn" data-a="addj" data-o="cjl">+ עוד שורה</button><button class="btn pri" data-a="savej" data-id="${esc(c.id)}">הוספה</button></div></div>
 ${(()=>{const J=jobsOf(c.id).sort((a,b)=>b.date.localeCompare(a.date));return J.length?`<ul class="tot jh">${J.map(j=>`<li><span>${fd(j.date)} · ${esc(j.t||'עבודה נוספת')}${j.vid?' <small>(בטיפול)</small>':''}</span><span>${num(j.p)!=null?money(num(j.p)):'<span class="miss">אין מחיר</span>'}${j.vid?'':` <button class="x sm" data-a="delj" data-id="${esc(j.id)}" aria-label="מחיקת העבודה">×</button>`}</span></li>`).join('')}</ul>`:'<p class="sub">עוד אין עבודות נוספות</p>'})()}
@@ -380,6 +394,7 @@ V.cform=()=>{const c=S.cid?cl(S.cid)||{}:{};const f=(k,l,t='text',x='')=>`<label
 <div class="two">${f('c2name','איש קשר נוסף')}${f('c2phone','טלפון נוסף','tel')}</div>
 ${f('addr','כתובת (לניווט בוויז)')}<div class="two">${f('code','קוד כניסה לבית')}<label>יום קבוע<select name="day"><option value="">ללא</option>${WD.map((w,i)=>`<option value="${i}" ${String(c.day)===String(i)?'selected':''}>${w}</option>`).join('')}</select></label></div>
 <div class="two">${f('size','גודל בריכה','text','placeholder="למשל 40 קוב"')}<label>סוג מערכת<select name="sys">${['מלח','כלור','ברום','אחר'].map(o=>`<option ${c.sys==o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+<div class="exck">${EX.map(([k,l])=>`<label class="ck"><input type="checkbox" name="${k}" ${c[k]?'checked':''}><span>יש ${l}</span></label>`).join('')}</div>
 <label>מכשיר המלח מכוון לפי<select name="saltUnit"><option value="ec" ${c.saltUnit!='pct'?'selected':''}>מוליכות חשמלית (300–900)</option><option value="pct" ${c.saltUnit=='pct'?'selected':''}>אחוזים (0–100)</option></select></label>
 <div class="two">${f('pump','שם משאבה')}${f('filter','שם פילטר')}</div><div class="two">${f('sani','שם מערכת חיטוי')}${f('heat','שם מערכת חימום')}</div>
 <fieldset><legend>תשלום</legend><label>סוג תשלום<select name="pay" id="paysel"><option value="m" ${c.pay!='y'?'selected':''}>חודשי</option><option value="y" ${c.pay=='y'?'selected':''}>שנתי</option></select></label>
@@ -431,7 +446,7 @@ function render(){if(['client','visit','tclient'].includes(S.v)&&!cl(S.cid))S.v=
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==tab));
  app.innerHTML=V[S.v]();live();if(S.v=='clients')clist();if(S.v=='treat')tlist()}
 
-function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','code','day','size','sys','pump','filter','sani','heat','notes','saltUnit','pay','mprice','yprice','ydate','sendAt'].forEach(k=>o[k]=f.elements[k].value.trim());if(!o.name)return;
+function saveClient(f){const o={};['name','phone','c2name','c2phone','addr','code','day','size','sys','pump','filter','sani','heat','notes','saltUnit','pay','mprice','yprice','ydate','sendAt'].forEach(k=>o[k]=f.elements[k].value.trim());EX.forEach(([k])=>o[k]=f.elements[k].checked);if(!o.name)return;
  const bad=[['phone','טלפון'],['c2phone','טלפון נוסף']].find(([k])=>!phoneOk(o[k]));if(bad){const e=$('#cferr');e.hidden=false;e.textContent=`מספר ה${bad[1]} לא תקין. נייד צריך 10 ספרות שמתחילות ב־05 (למשל 054-1234567).`;f.elements[bad[0]].focus();return}
  const old=S.cid&&cl(S.cid);if(old){if(old.day!==o.day)o.ord=999;Object.assign(old,o)}else{o.id=uid();o.ord=999;D.clients.push(o);S.cid=o.id}save();toast('הלקוח נשמר');if(old&&hback())return;go('client',{cid:S.cid},'r')}
 let depth=0;const hback=()=>{if(depth>0){history.back();return true}return false};
@@ -439,9 +454,9 @@ function vback(){if(hback())return;S.back=='today'?go('today',{vid:null},'r'):go
 function saveVisit(f){const g=n=>f.elements[n].value.trim();const r={};RD.forEach(([k])=>r[k]=g('r_'+k).replace(',','.'));{const cu=f.elements.ecu?f.elements.ecu.value:'ec',cc=cl(S.cid);if(cc&&(cc.saltUnit||'ec')!=cu)cc.saltUnit=cu;if(r.ecTo||r.ec)r.ecU=cu=='pct'?'%':''}
  const sup={},bal={};SUP.forEach(([k])=>{const n=+$('#s_'+k).textContent;if(n)sup[k]=n});BAL.forEach(([k])=>{const n=+$('#b_'+k).textContent;if(n)bal[k]=n});
  const old=S.vid&&D.visits.find(x=>x.id==S.vid);
- const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,jobs:readJobs($('#vjl')),nl:[...f.querySelectorAll('.ni')].map(i=>i.value.trim()).filter(Boolean),notes:'',billed:old?old.billed:false};
+ const v={id:old?old.id:uid(),cid:S.cid,date:g('date')||today(),pool:{ok:f.elements.pool.value=='1',note:g('pool_n')},room:{ok:f.elements.room.value=='1',note:g('room_n')},r,bal,sup,jobs:readJobs($('#vjl')),nl:[...f.querySelectorAll('#nl .ni')].map(i=>i.value.trim()).filter(Boolean),notes:'',billed:old?old.billed:false};
  if(old&&(supList(old.sup)!=supList(sup)||balList(old.bal)!=balList(bal)))v.billed=false;
- v.notes=v.nl.join(' · ');if(old)Object.assign(old,v);else D.visits.push(v);save();toast('הטיפול נשמר');vback()}
+ v.notes=v.nl.join(' · ');exOn(cl(S.cid)).forEach(([k,,rd,bl])=>{const o={r:{},bal:{},nl:[...f.querySelectorAll('#'+k+'_nl .ni')].map(i=>i.value.trim()).filter(Boolean)};rd.forEach(([q])=>{const el=f.elements[k+'_r_'+q];if(el&&el.value.trim())o.r[q]=el.value.trim().replace(',','.')});bl.forEach(b=>{const n=+$('#'+k+'_b_'+b).textContent;if(n)o.bal[b]=n});if(Object.keys(o.r).length||Object.keys(o.bal).length||o.nl.length)v[k]=o;else delete v[k]});if(old)Object.assign(old,v);else D.visits.push(v);save();toast('הטיפול נשמר');vback()}
 function saveSettings(){SUP.forEach(([k])=>D.prices.sup[k]=$('#p_sup_'+k).value.trim().replace(',','.'));
  D.msg={in:$('#m_in').value,out:$('#m_out').value};save();toast('ההגדרות נשמרו')}
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('ההעתקה נחסמה בדפדפן הזה')}}
@@ -461,12 +476,13 @@ else if(a=='tcl')go('tclient',{cid:id});
 else if(a=='visit')go('visit',{cid:id,vid:null,vdate:null,back:'treat'});
 else if(a=='editv'){const v=D.visits.find(x=>x.id==id);if(v)go('visit',{cid:v.cid,vid:v.id,back:'treat'})}
 else if(a=='vback')vback();
+else if(a=='ptab'){document.querySelectorAll('.pt').forEach(t=>t.classList.toggle('on',t==b));document.querySelectorAll('.pn').forEach(p=>p.hidden=p.dataset.p!=id)}
 else if(a=='addj'){const l=$('#'+b.dataset.o);l.insertAdjacentHTML('beforeend',jrow());l.querySelector('.jr:last-child .jt').focus()}
 else if(a=='rmj'){const l=b.closest('.jl');if(l.querySelectorAll('.jr').length>1)b.closest('.jr').remove();else b.closest('.jr').querySelectorAll('input').forEach(i=>i.value='')}
 else if(a=='savej'){const J=readJobs($('#cjl')).filter(j=>j.t);if(!J.length){toast('כתוב קודם את סוג העבודה');return}const dt=$('#jdate').value||today();J.forEach(j=>D.jobs.push({id:uid(),cid:id,date:dt,t:j.t,p:j.p}));save();toast(J.length>1?'העבודות נוספו':'העבודה נוספה');render()}
 else if(a=='delj'){D.jobs=D.jobs.filter(j=>j.id!=id);save();toast('העבודה נמחקה');render()}
-else if(a=='addn'){$('#nl').insertAdjacentHTML('beforeend',nrow(''));$('#nl .nr:last-child input').focus()}
-else if(a=='rmn'){const rows=document.querySelectorAll('#nl .nr');if(rows.length>1)b.closest('.nr').remove();else b.closest('.nr').querySelector('input').value=''}
+else if(a=='addn'){const l=$('#'+(b.dataset.o||'nl'));l.insertAdjacentHTML('beforeend',nrow(''));l.querySelector('.nr:last-child input').focus()}
+else if(a=='rmn'){const rows=b.closest('.nr').parentElement.querySelectorAll('.nr');if(rows.length>1)b.closest('.nr').remove();else b.closest('.nr').querySelector('input').value=''}
 else if(a=='nd'){const x=day(d);x.nd={...(x.nd||{}),[id]:!(x.nd||{})[id]};save();render()}
 else if(a=='open')go('client',{cid:id});
 else if(a=='newc')go('cform',{cid:null});
